@@ -1,0 +1,8 @@
+{
+  "values": {
+    "minecraft:water": {
+      "consumption": 100,
+      "generation_modifier": 1.0
+    }
+  }
+}

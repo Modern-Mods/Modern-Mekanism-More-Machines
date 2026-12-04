@@ -1,0 +1,18 @@
+{
+  "type": "mekanism:mek_data",
+  "category": "misc",
+  "key": {
+    "A": "#mekanism:alloys/infused",
+    "O": "#c:ingots/osmium",
+    "P": "mekmm:basic_mid_chemical_tank"
+  },
+  "pattern": [
+    "AOA",
+    "OPO",
+    "AOA"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mekmm:advanced_mid_chemical_tank"
+  }
+}

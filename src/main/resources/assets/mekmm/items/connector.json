@@ -1,0 +1,48 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:component",
+    "component": "mekmm:connector_mode",
+    "cases": [
+      {
+        "when": "items",
+        "model": {
+          "type": "minecraft:model",
+          "model": "mekmm:item/connector_items"
+        }
+      },
+      {
+        "when": "fluids",
+        "model": {
+          "type": "minecraft:model",
+          "model": "mekmm:item/connector_fluids"
+        }
+      },
+      {
+        "when": "chemicals",
+        "model": {
+          "type": "minecraft:model",
+          "model": "mekmm:item/connector_chemicals"
+        }
+      },
+      {
+        "when": "energy",
+        "model": {
+          "type": "minecraft:model",
+          "model": "mekmm:item/connector_energy"
+        }
+      },
+      {
+        "when": "heat",
+        "model": {
+          "type": "minecraft:model",
+          "model": "mekmm:item/connector_heat"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "mekmm:item/connector_energy"
+    }
+  }
+}

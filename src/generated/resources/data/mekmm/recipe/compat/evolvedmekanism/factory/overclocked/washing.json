@@ -1,0 +1,25 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "evolvedmekanism"
+    }
+  ],
+  "type": "mekanism:mek_data",
+  "category": "misc",
+  "key": {
+    "A": "#c:alloys/overclocked",
+    "C": "#c:circuits/overclocked",
+    "I": "#c:ingots/uranium",
+    "P": "mekmm:ultimate_washing_factory"
+  },
+  "pattern": [
+    "ACA",
+    "IPI",
+    "ACA"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mekmm:overclocked_washing_factory"
+  }
+}

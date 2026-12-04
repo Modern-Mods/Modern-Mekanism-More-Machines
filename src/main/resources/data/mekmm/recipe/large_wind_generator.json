@@ -1,0 +1,23 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "mekanismgenerators"
+    }
+  ],
+  "type": "mekanism:mek_data",
+  "key": {
+    "B": "#c:storage_blocks/steel",
+    "C": "mekanismgenerators:wind_generator",
+    "R": "mekanism:robit",
+    "T": "mekanism:ultimate_induction_cell"
+  },
+  "pattern": [
+    "BCB",
+    "BRB",
+    "BTB"
+  ],
+  "result": {
+    "id": "mekmm:large_wind_generator"
+  }
+}
