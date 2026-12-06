@@ -1,5 +1,19 @@
 # ⚡ Modern Mekanism: More Machines — Changelog
 
+## 🚀 [2.0.1-26.1.2] 06/12/2026 17:52
+
+### Additions
+-
+
+### Fixes
+-
+
+### Changes
+- Built for Modern Mekanism 10.8.1.
+
+### Lineas de codigo cambiadas
++41 −22
+
 ## 🚀 [1.4.3-26.1.2] 04/12/2026 02:27
 
 Initial 26.1.2 Release

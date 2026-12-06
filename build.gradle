@@ -10,7 +10,7 @@ group = mod_group_id
 version = minecraft_version + "-" + mod_version + "-" + tag_lanzador
 
 base {
-    archivesName = 'MekanismMoreMachine'
+    archivesName = mod_named
 }
 
 // Minecraft 26.1 requires Java 25.
@@ -84,6 +84,14 @@ repositories {
     mavenLocal()
     mavenCentral()
     maven {
+        name = 'JitPack'
+        url = 'https://jitpack.io'
+        content {
+            // Modern Mekanism (own port)
+            includeGroup 'com.github.Modern-Mods'
+        }
+    }
+    maven {
         name = 'BlameJared Maven'
         url = 'https://maven.blamejared.com/'
         content {
@@ -117,15 +125,22 @@ repositories {
 }
 
 dependencies {
+    // JetBrains annotations
     compileOnly 'org.jetbrains:annotations:26.0.1'
 
-    // Mekanism and Mekanism Generators (local jars of the own port, see mekanism_libs_dir)
-    implementation files("${mekanism_libs_dir}/Mekanism-${mekanism_version}.jar")
-    implementation files("${mekanism_libs_dir}/MekanismGenerators-${mekanism_version}.jar")
+    // Modern Mekanism (own port, JitPack)
+    implementation("com.github.Modern-Mods:Modern-Mekanism:${modern_mekanism_version}") { transitive = false }
 
-    // JEI
+    // Modern Mekanism Generators (own port, JitPack)
+    implementation("com.github.Modern-Mods:Modern-Mekanism:${modern_mekanism_version}:generators") { transitive = false }
+
+    // JEI common API
     compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
+
+    // JEI NeoForge API
     compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
+
+    // JEI runtime
     runtimeOnly "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
 
     // Architectury (official maven)
@@ -137,8 +152,10 @@ dependencies {
     // FTB Ultimine (official maven)
     compileOnly "dev.ftb.mods:ftb-ultimine-neoforge:${ftbultimine_version}"
 
-    // Mystical Agriculture (datagen recipe compat) and its library Cucumber
+    // Mystical Agriculture (CurseMaven, datagen recipe compat)
     compileOnly "curse.maven:mystical-agriculture-246640:${mysticalagriculture_file_id}"
+
+    // Cucumber (CurseMaven, library of Mystical Agriculture)
     compileOnly "curse.maven:cucumber-272335:${cucumber_file_id}"
 }
 
@@ -156,7 +173,7 @@ tasks.withType(ProcessResources).configureEach {
             mod_description          : mod_description,
             mod_url                  : mod_url,
             mod_issue_tracker        : mod_issue_tracker,
-            mekanism_version_range   : mekanism_version_range,
+            mekanism_version         : mekanism_version,
     ]
     inputs.properties replaceProperties
     filesMatching(['META-INF/neoforge.mods.toml']) {

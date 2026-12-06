@@ -35,13 +35,13 @@ license = "${mod_license}"
 [[dependencies.${mod_id}]]
     modId = "mekanism"
     type = "required"
-    versionRange = "${mekanism_version_range}"
+    versionRange = "[${mekanism_version},)"
     ordering = "AFTER"
     side = "BOTH"
 
 [[dependencies.${mod_id}]]
     modId = "mekanismgenerators"
     type = "required"
-    versionRange = "${mekanism_version_range}"
+    versionRange = "[${mekanism_version},)"
     ordering = "AFTER"
     side = "BOTH"
