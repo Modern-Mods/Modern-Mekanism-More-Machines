@@ -1,0 +1,7 @@
+# BUILDS THE JAR JITPACK SERVES TO THE MODS THAT COMPILE AGAINST MORE MACHINES
+jdk:
+  - openjdk25
+# A TAG <modversion>-<loader>-<mcversion> (EXAMPLE 2.0.1-neoforge-26.1.2) IS SERVED AS
+# com.github.Modern-Mods:Modern-Mekanism-More-Machines:<tag>
+install:
+  - ./gradlew publishToMavenLocal -x test
