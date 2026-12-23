@@ -91,6 +91,7 @@ sourceSets {
     main.resources {
         srcDir 'src/generated/resources'
         exclude '.cache'
+        exclude '**/.cache/**'
     }
 
     // Java of integrations whose dependency has no 26.x version yet (the dependency is removed too).
