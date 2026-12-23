@@ -9,7 +9,7 @@
 -
 
 ### Changes
-- Now requires Modern Mekanism 10.8.0 or newer.
+- Now requires Modern Mekanism 10.8.8 or newer.
 - Adapted to the Mekanism 10.7.20 API (`setCanChemicalTankEject` and `setCanFluidTankEject`).
 - Nothing was left unported compared to the 26.1.2 version.
 
