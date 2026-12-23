@@ -1,7 +1,7 @@
 # PORTING - Modern Mekanism More Machines 26.1.2 -> 26.2
 
 Origen: `Modern-Mekanism-More-Machines` (rama Neo/26.1.2, sin modificar). Trabajo en esta carpeta, rama `Neo/26.2` (sin commits ni push).
-`mod_version` sin cambios (2.0.2).
+`mod_version` 2.0.0 (version de los addons portados a 26.2 y 1.21.1).
 
 ## Cambios hechos
 - Migrado a la estructura del template ModDevGradle (`C:\Users\SrNadien\.claude\templates\gradle`): `gradlew`, `gradlew.bat` y
@@ -35,7 +35,7 @@ Origen: `Modern-Mekanism-More-Machines` (rama Neo/26.1.2, sin modificar). Trabaj
 ## Estado de compilacion
 - `compileJava` OK contra una copia local de los jars de Modern Mekanism 26.2 (`Modern-Mekanism-26.2/build/libs`, snapshot en curso del
   otro port) colocada en un repo Maven local con la estructura JitPack (`com/github/Modern-Mods/Modern-Mekanism/26.2-10.8.7/`)
-  y usando `-Dmaven.repo.local=<ese repo>`. `publishToMavenLocal` OK (`com.jerry:mekmm:26.2-2.0.2-NeoForge`).
+  y usando `-Dmaven.repo.local=<ese repo>`. `publishToMavenLocal` OK (`com.jerry:mekmm:26.2-2.0.0-NeoForge`).
 - `runClient` NO se ha lanzado: habia un `runClient` de otro agente en marcha (regla: no abrir otro cliente).
 
 ## Notas / pendientes
@@ -52,7 +52,7 @@ Origen: `Modern-Mekanism-More-Machines` (rama Neo/26.1.2, sin modificar). Trabaj
   `runtimeOnly` `all` (clasificador). Comentario en `build.gradle` y `gradle.properties`: **al etiquetar Modern Mekanism 26.2 en JitPack hay que volver a
   la coordenada JitPack `com.github.Modern-Mods:Modern-Mekanism:26.2-10.8.7`** (group `com.github.Modern-Mods`, artifact `Modern-Mekanism`).
 - `neoforge.mods.toml`: `logoFile` (obsoleto) -> `bannerFile` (logo 2140x1000). No hay `.png.mcmeta` con `"frames": []`.
-- `./gradlew compileJava publishToMavenLocal` normal OK (sin stand-ins). Publica `com.jerry:mekmm:26.2-2.0.2-NeoForge` en mavenLocal para Extras.
+- `./gradlew compileJava publishToMavenLocal` normal OK (sin stand-ins). Publica `com.jerry:mekmm:26.2-2.0.0-NeoForge` en mavenLocal para Extras.
 - `runClient` NO ejecutado (regla del usuario: no abrir el juego hasta terminar).
 - Que verificar en el `runClient` final: que cargue con Modern Mekanism 26.2 + Generators sin excepciones; ver los bloques grandes
   (Large Wind Generator, Solar Heat Generator, Large Pigment Mixer, Large Antiprotonic Nucleosynthesizer, Wireless Transmission Station)
