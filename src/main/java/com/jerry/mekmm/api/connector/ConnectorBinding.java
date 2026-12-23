@@ -28,12 +28,12 @@ public class ConnectorBinding implements IBinding {
      */
     @Override
     public ConnectResult bind(ServerPlayer player, Level level, GlobalPos source, BlockPos target, Direction face, TransmissionType type, boolean reportResult) {
-        if (level.isClientSide()) {
+        if (level.isClientSide) {
             throw new IllegalArgumentException("Connector binding requires a server level");
         }
         if (!level.dimension().equals(source.dimension())) {
             if (reportResult) {
-                player.sendOverlayMessage(MoreMachineLang.CONNECTOR_ACROSS_DIMENSION.translate(EnumColor.DARK_RED));
+                player.displayClientMessage(MoreMachineLang.CONNECTOR_ACROSS_DIMENSION.translate(EnumColor.DARK_RED), true);
             }
             return ConnectResult.ACROSS_DIMENSION;
         }
@@ -41,7 +41,7 @@ public class ConnectorBinding implements IBinding {
         BlockEntity targetTile = WorldUtils.getTileEntity(level, target);
         if (target.equals(source.pos()) || targetTile instanceof TileEntityBoundingBlock boundingBlock && boundingBlock.getMainPos().equals(source.pos())) {
             if (reportResult) {
-                player.sendOverlayMessage(MoreMachineLang.CONNECTOR_SELF.translate(EnumColor.DARK_RED));
+                player.displayClientMessage(MoreMachineLang.CONNECTOR_SELF.translate(EnumColor.DARK_RED), true);
             }
             return ConnectResult.CONNECTOR_SELF;
         }
@@ -49,7 +49,7 @@ public class ConnectorBinding implements IBinding {
         TileEntityConnectableMachine sourceTile = WorldUtils.getTileEntity(TileEntityConnectableMachine.class, level, source.pos(), true);
         if (sourceTile == null) {
             if (reportResult) {
-                player.sendOverlayMessage(MoreMachineLang.CONNECTOR_LOSE.translate(EnumColor.DARK_RED, MoreMachineUtils.formatPos(source.pos())));
+                player.displayClientMessage(MoreMachineLang.CONNECTOR_LOSE.translate(EnumColor.DARK_RED, MoreMachineUtils.formatPos(source.pos())), true);
             }
             return ConnectResult.SOURCE_LOST;
         }
@@ -59,9 +59,9 @@ public class ConnectorBinding implements IBinding {
             BlockState state = level.getBlockState(targetTile instanceof TileEntityBoundingBlock boundingBlock ? boundingBlock.getMainPos() : target);
             MutableComponent targetName = TextComponentUtil.translate(state.getBlock().getDescriptionId());
             switch (status) {
-                case CONNECT -> player.sendOverlayMessage(MoreMachineLang.CONNECTOR_TO.translate(EnumColor.INDIGO, targetName, EnumColor.INDIGO, face));
-                case DISCONNECT -> player.sendOverlayMessage(MoreMachineLang.CONNECTOR_DISCONNECT.translate(EnumColor.INDIGO, targetName, EnumColor.INDIGO, face));
-                case CONNECT_FAIL -> player.sendOverlayMessage(MoreMachineLang.CONNECTOR_FAIL.translate(EnumColor.DARK_RED, targetName, EnumColor.DARK_RED, face));
+                case CONNECT -> player.displayClientMessage(MoreMachineLang.CONNECTOR_TO.translate(EnumColor.INDIGO, targetName, EnumColor.INDIGO, face), true);
+                case DISCONNECT -> player.displayClientMessage(MoreMachineLang.CONNECTOR_DISCONNECT.translate(EnumColor.INDIGO, targetName, EnumColor.INDIGO, face), true);
+                case CONNECT_FAIL -> player.displayClientMessage(MoreMachineLang.CONNECTOR_FAIL.translate(EnumColor.DARK_RED, targetName, EnumColor.DARK_RED, face), true);
             }
         }
         return ConnectResult.toResult(status);

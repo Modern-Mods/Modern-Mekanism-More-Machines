@@ -7,7 +7,6 @@ import mekanism.api.annotations.NothingNullByDefault;
 import mekanism.api.datagen.recipe.builder.ItemStackToItemStackRecipeBuilder;
 import mekanism.api.recipes.ingredients.ItemStackIngredient;
 
-import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.ItemStack;
 
 @NothingNullByDefault
@@ -27,7 +26,7 @@ public class MoreMachineItemStackToItemStackRecipeBuilder extends ItemStackToIte
         if (output.isEmpty()) {
             throw new IllegalArgumentException("This lathing recipe requires a non empty item output.");
         }
-        return new MoreMachineItemStackToItemStackRecipeBuilder(input, output, (in, result) -> new BasicLatheRecipe(in, ItemStackTemplate.fromNonEmptyStack(result)));
+        return new MoreMachineItemStackToItemStackRecipeBuilder(input, output, BasicLatheRecipe::new);
     }
 
     /**
@@ -40,6 +39,6 @@ public class MoreMachineItemStackToItemStackRecipeBuilder extends ItemStackToIte
         if (output.isEmpty()) {
             throw new IllegalArgumentException("This rolling mill recipe requires a non empty item output.");
         }
-        return new MoreMachineItemStackToItemStackRecipeBuilder(input, output, (in, result) -> new BasicRollingMillRecipe(in, ItemStackTemplate.fromNonEmptyStack(result)));
+        return new MoreMachineItemStackToItemStackRecipeBuilder(input, output, BasicRollingMillRecipe::new);
     }
 }

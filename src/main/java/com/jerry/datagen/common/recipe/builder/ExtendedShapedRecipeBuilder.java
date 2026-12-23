@@ -5,7 +5,7 @@ import com.jerry.datagen.common.recipe.pattern.RecipePattern;
 import mekanism.api.annotations.NothingNullByDefault;
 
 import net.minecraft.data.recipes.RecipeBuilder;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -81,7 +81,7 @@ public class ExtendedShapedRecipeBuilder extends BaseRecipeBuilder<ExtendedShape
     }
 
     @Override
-    protected void validate(Identifier id) {
+    protected void validate(ResourceLocation id) {
         if (pattern.isEmpty()) {
             throw new IllegalStateException("No pattern is defined for shaped recipe " + id + "!");
         }

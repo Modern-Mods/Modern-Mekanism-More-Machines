@@ -1,7 +1,5 @@
 package com.jerry.meklm.common.tile.machine;
 
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
 import com.jerry.meklm.common.capabilities.holder.chemical.AdjustableChemicalTankHelper;
 import com.jerry.meklm.common.inventory.slot.BigStackInputInventorySlot;
 import com.jerry.meklm.common.inventory.slot.BigStackOutputInventorySlot;
@@ -38,7 +36,7 @@ import mekanism.common.integration.computer.SpecialComputerMethodWrapper.Compute
 import mekanism.common.integration.computer.SpecialComputerMethodWrapper.ComputerIInventorySlotWrapper;
 import mekanism.common.integration.computer.annotation.ComputerMethod;
 import mekanism.common.integration.computer.annotation.WrappingComputerMethod;
-import mekanism.common.util.ComputerConstants;
+import mekanism.common.integration.computer.computercraft.ComputerConstants;
 import mekanism.common.integration.energy.EnergyCompatUtils;
 import mekanism.common.inventory.container.MekanismContainer;
 import mekanism.common.inventory.container.slot.SlotOverlay;
@@ -61,6 +59,7 @@ import mekanism.common.util.WorldUtils;
 
 import net.minecraft.SharedConstants;
 import net.minecraft.core.*;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.redstone.Redstone;
@@ -230,14 +229,14 @@ public class TileEntityLargeAntiprotonicNucleosynthesizer extends TileEntityProg
     }
 
     @Override
-    public void loadAdditional(@NotNull ValueInput nbt) {
-        super.loadAdditional(nbt);
-        usedSoFar = nbt.getLongOr(SerializationConstants.USED_SO_FAR, 0);
+    public void loadAdditional(@NotNull CompoundTag nbt, @NotNull HolderLookup.Provider provider) {
+        super.loadAdditional(nbt, provider);
+        usedSoFar = nbt.getLong(SerializationConstants.USED_SO_FAR);
     }
 
     @Override
-    public void saveAdditional(@NotNull ValueOutput nbtTags) {
-        super.saveAdditional(nbtTags);
+    public void saveAdditional(@NotNull CompoundTag nbtTags, @NotNull HolderLookup.Provider provider) {
+        super.saveAdditional(nbtTags, provider);
         nbtTags.putLong(SerializationConstants.USED_SO_FAR, usedSoFar);
     }
 

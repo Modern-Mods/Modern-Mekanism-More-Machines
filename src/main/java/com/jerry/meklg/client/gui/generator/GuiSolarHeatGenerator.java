@@ -22,7 +22,7 @@ import mekanism.common.util.text.EnergyDisplay;
 import mekanism.common.util.text.TextUtils;
 import mekanism.generators.common.GeneratorsLang;
 
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
@@ -34,7 +34,9 @@ import java.util.List;
 public class GuiSolarHeatGenerator extends GuiMekanismTile<TileEntitySolarHeatGenerator, MekanismTileContainer<TileEntitySolarHeatGenerator>> {
 
     public GuiSolarHeatGenerator(MekanismTileContainer<TileEntitySolarHeatGenerator> container, Inventory inv, Component title) {
-        super(container, inv, title, DEFAULT_IMAGE_WIDTH + 28, DEFAULT_IMAGE_HEIGHT + 3);
+        super(container, inv, title);
+        imageWidth += 28;
+        imageHeight += 3;
         inventoryLabelX += 14;
         inventoryLabelY += 4;
         dynamicSlots = true;
@@ -76,7 +78,7 @@ public class GuiSolarHeatGenerator extends GuiMekanismTile<TileEntitySolarHeatGe
     }
 
     @Override
-    protected void drawForegroundText(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+    protected void drawForegroundText(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY) {
         renderTitleText(guiGraphics);
         renderInventoryText(guiGraphics);
         super.drawForegroundText(guiGraphics, mouseX, mouseY);

@@ -23,7 +23,7 @@ import mekanism.client.recipe_viewer.type.IRecipeViewerRecipeType;
 import mekanism.common.inventory.container.slot.SlotOverlay;
 import mekanism.common.tile.component.config.DataType;
 
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -84,14 +84,14 @@ public class ChemicalReplicatorRecipeCategory extends BaseRecipeCategory<MMBasic
         initChemical(builder, RecipeIngredientRole.INPUT, firstGauge, recipe.getLeftInput().getRepresentations());
         initChemical(builder, RecipeIngredientRole.INPUT, secondaryGauge, recipe.getRightInput().getRepresentations());
         initChemical(builder, RecipeIngredientRole.OUTPUT, outputGauge, recipe.getOutputDefinition());
-        initItem(builder, RecipeIngredientRole.CRAFTING_STATION, extra, RecipeViewerUtils.getStacksFor(recipe.getRightInput(), true));
+        initItem(builder, RecipeIngredientRole.CATALYST, extra, RecipeViewerUtils.getStacksFor(recipe.getRightInput(), true));
     }
 
     @Override
-    public @Nullable Identifier getRegistryName(MMBasicChemicalChemicalToChemicalRecipe recipe) {
+    public @Nullable ResourceLocation getRegistryName(MMBasicChemicalChemicalToChemicalRecipe recipe) {
         List<@NotNull ChemicalStack> representations = recipe.getLeftInput().getRepresentations();
         if (representations.size() == 1) {
-            Identifier chemicalId = MekanismAPI.CHEMICAL_REGISTRY.getKey(representations.getFirst().getChemical());
+            ResourceLocation chemicalId = MekanismAPI.CHEMICAL_REGISTRY.getKey(representations.getFirst().getChemical());
             if (chemicalId != null) {
                 return RecipeViewerUtils.synthetic(chemicalId, "replicator", Mekmm.MOD_ID);
             }

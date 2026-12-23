@@ -27,7 +27,7 @@ public class RenderLargeWindGenerator extends MekanismTileEntityRenderer<TileEnt
 
     public RenderLargeWindGenerator(Context context) {
         super(context);
-        model = new ModelLargeWindGenerator(context.entityModelSet());
+        model = new ModelLargeWindGenerator(context.getModelSet());
     }
 
     @Override
@@ -52,7 +52,7 @@ public class RenderLargeWindGenerator extends MekanismTileEntityRenderer<TileEnt
     }
 
     @Override
-    public boolean shouldRenderOffScreen() {
+    public boolean shouldRenderOffScreen(TileEntityLargeWindGenerator tile) {
         return true;
     }
 

@@ -8,10 +8,18 @@
   "type": "mekanism:mek_data",
   "category": "misc",
   "key": {
-    "A": "#c:alloys/quantum",
-    "C": "#c:circuits/quantum",
-    "I": "#c:ingots/tin",
-    "P": "mekmm:overclocked_pigment_extracting_factory"
+    "A": {
+      "tag": "c:alloys/quantum"
+    },
+    "C": {
+      "tag": "c:circuits/quantum"
+    },
+    "I": {
+      "tag": "c:ingots/tin"
+    },
+    "P": {
+      "item": "mekmm:overclocked_pigment_extracting_factory"
+    }
   },
   "pattern": [
     "ACA",

@@ -1,7 +1,7 @@
 package com.jerry.mekmm.client.render;
 
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.RenderType;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -23,7 +23,7 @@ public class RenderLineHelper {
         poseStack.translate(start.x(), start.y(), start.z());
 
         Matrix4f matrix = poseStack.last().pose();
-        VertexConsumer vc = buffers.getBuffer(RenderTypes.lightning());
+        VertexConsumer vc = buffers.getBuffer(RenderType.lightning());
 
         // 计算垂直于方向的两个正交向量 (用于构建圆柱体)
         Vector3f perpendicular1 = getPerpendicular(dir);
@@ -90,9 +90,9 @@ public class RenderLineHelper {
         Vector3f edge2 = new Vector3f(p4).sub(p1);
         Vector3f normal = new Vector3f(edge1).cross(edge2).normalize();
         // 添加四个顶点
-        vc.addVertex(matrix, p1.x(), p1.y(), p1.z()).setColor(r, g, b, a);
-        vc.addVertex(matrix, p2.x(), p2.y(), p2.z()).setColor(r, g, b, a);
-        vc.addVertex(matrix, p3.x(), p3.y(), p3.z()).setColor(r, g, b, a);
-        vc.addVertex(matrix, p4.x(), p4.y(), p4.z()).setColor(r, g, b, a);
+        vc.addVertex(matrix, p1.x(), p1.y(), p1.z()).setColor(r, g, b, a).setUv(0, 0).setLight(light).setOverlay(overlay).setNormal(normal.x(), normal.y(), normal.z());
+        vc.addVertex(matrix, p2.x(), p2.y(), p2.z()).setColor(r, g, b, a).setUv(1, 0).setLight(light).setOverlay(overlay).setNormal(normal.x(), normal.y(), normal.z());
+        vc.addVertex(matrix, p3.x(), p3.y(), p3.z()).setColor(r, g, b, a).setUv(1, 1).setLight(light).setOverlay(overlay).setNormal(normal.x(), normal.y(), normal.z());
+        vc.addVertex(matrix, p4.x(), p4.y(), p4.z()).setColor(r, g, b, a).setUv(0, 1).setLight(light).setOverlay(overlay).setNormal(normal.x(), normal.y(), normal.z());
     }
 }

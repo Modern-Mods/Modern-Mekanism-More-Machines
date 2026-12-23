@@ -1,10 +1,5 @@
 package com.jerry.mekmm.common.tile.machine;
 
-import mekanism.common.util.EnumUtils;
-import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.core.component.DataComponentGetter;
 import com.jerry.mekmm.api.MoreMachineSerializationConstants;
 import com.jerry.mekmm.common.config.MoreMachineConfig;
 import com.jerry.mekmm.common.integration.computer.ComputerEnergyContainerWrapper;
@@ -41,7 +36,9 @@ import mekanism.common.tile.prefab.TileEntityConfigurableMachine;
 import mekanism.common.util.NBTUtils;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -129,8 +126,7 @@ public class TileEntityWirelessChargingStation extends TileEntityConfigurableMac
     }
 
     private long chargeSuit(Player player, long toCharge) {
-        for (EquipmentSlot armorSlot : EnumUtils.ARMOR_SLOTS_FEET_FIRST) {
-            ItemStack stack = player.getItemBySlot(armorSlot);
+        for (ItemStack stack : player.getArmorSlots()) {
             // charge方法会检测是否是含能量槽的物品
             toCharge = charge(energyContainer, stack, toCharge);
             if (toCharge == 0L) break;
@@ -144,7 +140,7 @@ public class TileEntityWirelessChargingStation extends TileEntityConfigurableMac
         toCharge = charge(energyContainer, mainHand, toCharge);
         toCharge = charge(energyContainer, offHand, toCharge);
         if (toCharge > 0L) {
-            for (ItemStack stack : player.getInventory().getNonEquipmentItems()) {
+            for (ItemStack stack : player.getInventory().items) {
                 if (stack != mainHand && stack != offHand) {
                     toCharge = charge(energyContainer, stack, toCharge);
                     if (toCharge == 0L) break;
@@ -194,16 +190,16 @@ public class TileEntityWirelessChargingStation extends TileEntityConfigurableMac
     }
 
     @Override
-    public void writeSustainedData(@NotNull ValueOutput data) {
-        super.writeSustainedData(data);
+    public void writeSustainedData(HolderLookup.Provider provider, CompoundTag data) {
+        super.writeSustainedData(provider, data);
         data.putBoolean(MoreMachineSerializationConstants.CHARGE_EQUIPMENT, getChargeEquipment());
         data.putBoolean(MoreMachineSerializationConstants.CHARGE_INVENTORY, getChargeInventory());
         data.putBoolean(MoreMachineSerializationConstants.CHARGE_CURIOS, getChargeCurios());
     }
 
     @Override
-    public void readSustainedData(@NotNull ValueInput data) {
-        super.readSustainedData(data);
+    public void readSustainedData(HolderLookup.Provider provider, CompoundTag data) {
+        super.readSustainedData(provider, data);
         NBTUtils.setBooleanIfPresent(data, MoreMachineSerializationConstants.CHARGE_EQUIPMENT, value -> chargeEquipment = value);
         NBTUtils.setBooleanIfPresent(data, MoreMachineSerializationConstants.CHARGE_INVENTORY, value -> chargeInventory = value);
         NBTUtils.setBooleanIfPresent(data, MoreMachineSerializationConstants.CHARGE_CURIOS, value -> chargeCurios = value);
@@ -249,7 +245,7 @@ public class TileEntityWirelessChargingStation extends TileEntityConfigurableMac
     }
 
     @Override
-    protected void applyImplicitComponents(@NotNull DataComponentGetter input) {
+    protected void applyImplicitComponents(@NotNull DataComponentInput input) {
         super.applyImplicitComponents(input);
         chargeEquipment = input.getOrDefault(MoreMachineDataComponents.CHARGE_EQUIPMENT, chargeEquipment);
         chargeInventory = input.getOrDefault(MoreMachineDataComponents.CHARGE_INVENTORY, chargeInventory);

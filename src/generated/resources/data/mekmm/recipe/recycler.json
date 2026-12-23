@@ -2,10 +2,18 @@
   "type": "mekanism:mek_data",
   "category": "misc",
   "key": {
-    "#": "mekanism:crusher",
-    "A": "#c:alloys/advanced",
-    "C": "#c:circuits/advanced",
-    "O": "#c:ingots/osmium"
+    "#": {
+      "item": "mekanism:crusher"
+    },
+    "A": {
+      "tag": "c:alloys/advanced"
+    },
+    "C": {
+      "tag": "c:circuits/advanced"
+    },
+    "O": {
+      "tag": "c:ingots/osmium"
+    }
   },
   "pattern": [
     "ACA",

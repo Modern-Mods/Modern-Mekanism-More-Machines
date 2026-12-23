@@ -199,8 +199,8 @@ public class TileEntityLargeSolarNeutronActivator extends TileEntityRecipeMachin
         if (chemicalOutputCaches == null) {
             chemicalOutputCaches = new ArrayList<>(2);
             Direction side = RelativeSide.BACK.getDirection(getDirection());
-            chemicalOutputCaches.add(Capabilities.CHEMICAL.createCache((ServerLevel) level, worldPosition.offset(side.getUnitVec3i()).offset(getLeftSide().getUnitVec3i()).relative(side), side.getOpposite()));
-            chemicalOutputCaches.add(Capabilities.CHEMICAL.createCache((ServerLevel) level, worldPosition.offset(side.getUnitVec3i()).offset(getRightSide().getUnitVec3i()).relative(side), side.getOpposite()));
+            chemicalOutputCaches.add(Capabilities.CHEMICAL.createCache((ServerLevel) level, worldPosition.offset(side.getNormal()).offset(getLeftSide().getNormal()).relative(side), side.getOpposite()));
+            chemicalOutputCaches.add(Capabilities.CHEMICAL.createCache((ServerLevel) level, worldPosition.offset(side.getNormal()).offset(getRightSide().getNormal()).relative(side), side.getOpposite()));
         }
         ChemicalUtil.emit(chemicalOutputCaches, outputTank, outputTank.getCapacity());
     }

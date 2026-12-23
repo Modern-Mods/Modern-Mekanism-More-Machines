@@ -9,7 +9,7 @@ import mekanism.api.recipes.ingredients.ItemStackIngredient;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeInput;
@@ -26,7 +26,7 @@ import java.util.function.BiPredicate;
 @NothingNullByDefault
 public abstract class StamperRecipe extends MekanismRecipe<RecipeInput> implements BiPredicate<@NotNull ItemStack, @NotNull ItemStack> {
 
-    private static final Holder<Item> STAMPER = DeferredHolder.create(Registries.ITEM, Identifier.fromNamespaceAndPath(Mekmm.MOD_ID, "stamper"));
+    private static final Holder<Item> STAMPER = DeferredHolder.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(Mekmm.MOD_ID, "stamper"));
 
     @Override
     public abstract boolean test(ItemStack input, ItemStack mold);
@@ -42,7 +42,7 @@ public abstract class StamperRecipe extends MekanismRecipe<RecipeInput> implemen
     public abstract ItemStackIngredient getMold();
 
     @Override
-    public ItemStack assemble(RecipeInput input) {
+    public ItemStack assemble(RecipeInput input, HolderLookup.Provider provider) {
         if (!isIncomplete() && input.size() == 2) {
             ItemStack mainInput = input.getItem(0);
             ItemStack extraInput = input.getItem(1);

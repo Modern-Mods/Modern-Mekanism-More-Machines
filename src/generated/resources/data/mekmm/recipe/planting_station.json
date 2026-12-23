@@ -2,10 +2,18 @@
   "type": "mekanism:mek_data",
   "category": "misc",
   "key": {
-    "#": "mekanism:bio_fuel",
-    "A": "#mekanism:alloys/reinforced",
-    "C": "#c:circuits/elite",
-    "X": "mekanism:steel_casing"
+    "#": {
+      "item": "mekanism:bio_fuel"
+    },
+    "A": {
+      "tag": "mekanism:alloys/reinforced"
+    },
+    "C": {
+      "tag": "c:circuits/elite"
+    },
+    "X": {
+      "item": "mekanism:steel_casing"
+    }
   },
   "pattern": [
     "ACA",

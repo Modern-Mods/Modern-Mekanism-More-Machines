@@ -12,7 +12,7 @@ import mekanism.api.recipes.vanilla_input.SingleItemChemicalRecipeInput;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -35,7 +35,7 @@ import java.util.function.BiPredicate;
 public abstract class PlantingRecipe extends MekanismRecipe<SingleItemChemicalRecipeInput> implements BiPredicate<@NotNull ItemStack, ChemicalStack> {
 
     protected static final RandomSource RANDOM = RandomSource.create();
-    private static final Holder<Item> PLANTING_STATION = DeferredHolder.create(Registries.ITEM, Identifier.fromNamespaceAndPath(Mekmm.MOD_ID, "planting_station"));
+    private static final Holder<Item> PLANTING_STATION = DeferredHolder.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(Mekmm.MOD_ID, "planting_station"));
 
     @Override
     public abstract boolean test(ItemStack itemStack, ChemicalStack chemicalStack);
@@ -110,7 +110,7 @@ public abstract class PlantingRecipe extends MekanismRecipe<SingleItemChemicalRe
     }
 
     @Override
-    public RecipeType<PlantingRecipe> getType() {
+    public RecipeType<?> getType() {
         return MoreMachineRecipeTypes.TYPE_PLANTING.value();
     }
 

@@ -3,12 +3,22 @@
   "category": "misc",
   "key": {
     "#": [
-      "minecraft:piston",
-      "minecraft:sticky_piston"
+      {
+        "item": "minecraft:piston"
+      },
+      {
+        "item": "minecraft:sticky_piston"
+      }
     ],
-    "A": "#c:alloys/elite",
-    "C": "#c:circuits/elite",
-    "M": "mekmm:cnc_stamper"
+    "A": {
+      "tag": "c:alloys/elite"
+    },
+    "C": {
+      "tag": "c:circuits/elite"
+    },
+    "M": {
+      "item": "mekmm:cnc_stamper"
+    }
   },
   "pattern": [
     "A#A",

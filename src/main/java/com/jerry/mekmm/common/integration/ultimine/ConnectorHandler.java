@@ -65,15 +65,15 @@ public class ConnectorHandler implements RightClickHandler {
                 case DISCONNECT -> disconnected++;
                 case CONNECT_FAIL -> failed++;
                 case CONNECTOR_SELF -> {
-                    player.sendOverlayMessage(MoreMachineLang.CONNECTOR_SELF.translate(EnumColor.DARK_RED));
+                    player.displayClientMessage(MoreMachineLang.CONNECTOR_SELF.translate(EnumColor.DARK_RED), true);
                     return 1;
                 }
                 case SOURCE_LOST -> {
-                    player.sendOverlayMessage(MoreMachineLang.CONNECTOR_LOSE.translate(EnumColor.DARK_RED, MoreMachineUtils.formatPos(source.pos())));
+                    player.displayClientMessage(MoreMachineLang.CONNECTOR_LOSE.translate(EnumColor.DARK_RED, MoreMachineUtils.formatPos(source.pos())), true);
                     return 1;
                 }
                 case ACROSS_DIMENSION -> {
-                    player.sendOverlayMessage(MoreMachineLang.CONNECTOR_ACROSS_DIMENSION.translate(EnumColor.DARK_RED));
+                    player.displayClientMessage(MoreMachineLang.CONNECTOR_ACROSS_DIMENSION.translate(EnumColor.DARK_RED), true);
                     return 1;
                 }
             }
@@ -81,10 +81,10 @@ public class ConnectorHandler implements RightClickHandler {
         // 如果能连锁那必然是同类型方块，直接获取第一个方块的名字就好
         MutableComponent targetName = TextComponentUtil.translate(context.origState().getBlock().getDescriptionId());
         if (connected != 0 || disconnected != 0) {
-            player.sendOverlayMessage(MoreMachineLang.CONNECTOR_CHAIN_RESULT.translate(EnumColor.INDIGO, targetName, EnumColor.INDIGO, context.face(), EnumColor.BRIGHT_GREEN, connected, EnumColor.BRIGHT_GREEN, disconnected, EnumColor.DARK_RED, failed));
+            player.displayClientMessage(MoreMachineLang.CONNECTOR_CHAIN_RESULT.translate(EnumColor.INDIGO, targetName, EnumColor.INDIGO, context.face(), EnumColor.BRIGHT_GREEN, connected, EnumColor.BRIGHT_GREEN, disconnected, EnumColor.DARK_RED, failed), true);
             return 1;
         }
-        player.sendOverlayMessage(MoreMachineLang.CONNECTOR_CHAIN_FAIL.translate(EnumColor.DARK_RED, targetName, EnumColor.DARK_RED, context.face()));
+        player.displayClientMessage(MoreMachineLang.CONNECTOR_CHAIN_FAIL.translate(EnumColor.DARK_RED, targetName, EnumColor.DARK_RED, context.face()), true);
         // 一次连接器操作算一个处理单元：FTB 保留冷却，(1 - 1) 产生零额外经验扣除，零有效目标也不重放单点切换。
         return 1;
     }

@@ -3,12 +3,22 @@
   "category": "misc",
   "key": {
     "#": [
-      "minecraft:piston",
-      "minecraft:sticky_piston"
+      {
+        "item": "minecraft:piston"
+      },
+      {
+        "item": "minecraft:sticky_piston"
+      }
     ],
-    "A": "#mekanism:alloys/basic",
-    "C": "#c:circuits/basic",
-    "X": "mekanism:steel_casing"
+    "A": {
+      "tag": "mekanism:alloys/basic"
+    },
+    "C": {
+      "tag": "c:circuits/basic"
+    },
+    "X": {
+      "item": "mekanism:steel_casing"
+    }
   },
   "pattern": [
     "ACA",

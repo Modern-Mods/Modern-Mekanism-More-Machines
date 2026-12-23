@@ -19,7 +19,7 @@ import mekanism.client.recipe_viewer.jei.RecipeRegistryHelper;
 import mekanism.client.recipe_viewer.jei.machine.ItemStackToItemStackRecipeCategory;
 import mekanism.client.recipe_viewer.type.RecipeViewerRecipeType;
 
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.fluids.FluidType;
 
 import mezz.jei.api.IModPlugin;
@@ -35,9 +35,9 @@ import mezz.jei.api.registration.IRecipeRegistration;
 public class MoreMachineJEI implements IModPlugin {
 
     @Override
-    public Identifier getPluginUid() {
+    public ResourceLocation getPluginUid() {
         // 不能使用Mekmm.rl()，原因见MekanismJEI.class
-        return Identifier.fromNamespaceAndPath(Mekmm.MOD_ID, "jei_plugin");
+        return ResourceLocation.fromNamespaceAndPath(Mekmm.MOD_ID, "jei_plugin");
     }
 
     @Override

@@ -15,19 +15,18 @@ import mekanism.common.block.attribute.AttributeStateFacing;
 import mekanism.common.registries.MekanismBlocks;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
-import mekanism.client.render.MekanismRenderer;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.neoforge.client.event.ExtractBlockOutlineRenderStateEvent;
+import net.neoforged.neoforge.client.event.RenderHighlightEvent;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -52,11 +51,11 @@ public class MachineSelectionOutline {
     // Let Mekanism handle configurator overlays first. Supported blocks must not
     // also register AttributeCustomSelectionBox, which would draw another outline.
     @SubscribeEvent(priority = EventPriority.LOWEST)
-    public void onBlockHover(ExtractBlockOutlineRenderStateEvent event) {
+    public void onBlockHover(RenderHighlightEvent.Block event) {
         Minecraft minecraft = Minecraft.getInstance();
         Level level = minecraft.level;
         if (level == null || minecraft.player == null) return;
-        BlockPos mainPos = event.getHitResult().getBlockPos();
+        BlockPos mainPos = event.getTarget().getBlockPos();
         if (!level.getWorldBorder().isWithinBounds(mainPos)) return;
         BlockState state = level.getBlockState(mainPos);
         if (state.is(MekanismBlocks.BOUNDING_BLOCK)) {
@@ -64,7 +63,7 @@ public class MachineSelectionOutline {
             if (mainPos == null) return;
             state = level.getBlockState(mainPos);
         }
-        Identifier blockId = BuiltInRegistries.BLOCK.getKey(state.getBlock());
+        ResourceLocation blockId = BuiltInRegistries.BLOCK.getKey(state.getBlock());
         if (!blockId.getNamespace().equals(Mekmm.MOD_ID) || !ModelOutlineProfiles.MACHINES.containsKey(blockId.getPath())) return;
         AttributeStateFacing attribute = Attribute.get(state, AttributeStateFacing.class);
         if (attribute == null) return;
@@ -78,32 +77,27 @@ public class MachineSelectionOutline {
         // Unsupported resource-pack geometry or a failed load retains vanilla's
         // voxel outline. Cache the failure too, so it is not retried every frame.
         if (lines.isEmpty()) return;
-        BlockPos pos = mainPos;
-        BlockState finalState = state;
-        BlockEntity tile = level.getBlockEntity(pos);
-        float partialTick = MekanismRenderer.getPartialTick();
-        event.addCustomRenderer((renderState, bufferSource, poseStack, translucentPass, levelRenderState) -> {
-            Vec3 camera = levelRenderState.cameraRenderState.pos;
-            poseStack.pushPose();
-            poseStack.translate(pos.getX() - camera.x, pos.getY() - camera.y, pos.getZ() - camera.z);
-            VertexConsumer buffer = bufferSource.getBuffer(RenderTypes.lines());
-            float width = minecraft.getWindow().getAppropriateLineWidth();
-            for (RenderLine line : lines) line.render(poseStack.last(), buffer, width);
-        
-            // The pigment mixer rod is rendered separately while active. Keep its
-            // existing animation transform; it must never enter the static cache.
-            if (tile != null && minecraft.getBlockEntityRenderDispatcher().getRenderer(tile) instanceof IWireFrameRenderer animated && animated.hasSelectionBox(finalState)) {
-                animated.renderWireFrame(tile, partialTick, poseStack, buffer);
-            }
-            poseStack.popPose();
-            return true;
-        });
+        Vec3 camera = event.getCamera().getPosition();
+        PoseStack pose = event.getPoseStack();
+        pose.pushPose();
+        pose.translate(mainPos.getX() - camera.x, mainPos.getY() - camera.y, mainPos.getZ() - camera.z);
+        VertexConsumer buffer = event.getMultiBufferSource().getBuffer(RenderType.lines());
+        for (RenderLine line : lines) line.render(pose.last(), buffer);
+
+        // The pigment mixer rod is rendered separately while active. Keep its
+        // existing animation transform; it must never enter the static cache.
+        BlockEntity tile = level.getBlockEntity(mainPos);
+        if (tile != null && minecraft.getBlockEntityRenderDispatcher().getRenderer(tile) instanceof IWireFrameRenderer animated && animated.hasSelectionBox(state)) {
+            animated.renderWireFrame(tile, event.getDeltaTracker().getGameTimeDeltaPartialTick(false), pose, buffer);
+        }
+        pose.popPose();
+        event.setCanceled(true);
     }
 
     private List<Line> loadLines(String model, Profile profile) {
         try {
             var cuboids = ModelOutlineLoader.load(id -> {
-                Identifier location = Identifier.parse(id);
+                ResourceLocation location = ResourceLocation.parse(id);
                 return Minecraft.getInstance().getResourceManager().getResourceOrThrow(
                         location.withPath("models/" + location.getPath() + ".json")).openAsReader();
             }, model);
@@ -141,11 +135,11 @@ public class MachineSelectionOutline {
             return new RenderLine(start, end, end.subtract(start).normalize());
         }
 
-        void render(PoseStack.Pose pose, VertexConsumer buffer, float width) {
+        void render(PoseStack.Pose pose, VertexConsumer buffer) {
             buffer.addVertex(pose, (float) start.x, (float) start.y, (float) start.z)
-                    .setColor(0, 0, 0, 102).setNormal(pose, (float) direction.x, (float) direction.y, (float) direction.z).setLineWidth(width);
+                    .setColor(0, 0, 0, 102).setNormal(pose, (float) direction.x, (float) direction.y, (float) direction.z);
             buffer.addVertex(pose, (float) end.x, (float) end.y, (float) end.z)
-                    .setColor(0, 0, 0, 102).setNormal(pose, (float) direction.x, (float) direction.y, (float) direction.z).setLineWidth(width);
+                    .setColor(0, 0, 0, 102).setNormal(pose, (float) direction.x, (float) direction.y, (float) direction.z);
         }
     }
 }

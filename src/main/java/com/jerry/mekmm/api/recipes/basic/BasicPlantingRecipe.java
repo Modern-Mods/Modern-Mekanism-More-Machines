@@ -1,7 +1,5 @@
 package com.jerry.mekmm.api.recipes.basic;
 
-import org.jetbrains.annotations.Nullable;
-import net.minecraft.world.item.ItemStackTemplate;
 import com.jerry.mekmm.api.recipes.MoreMachineRecipeSerializers;
 import com.jerry.mekmm.api.recipes.PlantingRecipe;
 
@@ -26,30 +24,30 @@ public class BasicPlantingRecipe extends PlantingRecipe {
 
     public final ItemStackIngredient itemInput;
     public final ChemicalStackIngredient chemicalInput;
-    @Nullable
-    public final ItemStackTemplate mainOutput;
-    @Nullable
-    public final ItemStackTemplate secondaryOutput;
+    public final ItemStack mainOutput;
+    public final ItemStack secondaryOutput;
     protected final double secondaryChance;
 
     private final boolean perTickUsage;
 
-    public BasicPlantingRecipe(ItemStackIngredient itemInput, ChemicalStackIngredient chemicalInput, @Nullable ItemStackTemplate mainOutput, @Nullable ItemStackTemplate secondaryOutput, double secondaryChance, boolean perTickUsage) {
+    public BasicPlantingRecipe(ItemStackIngredient itemInput, ChemicalStackIngredient chemicalInput, ItemStack mainOutput, ItemStack secondaryOutput, double secondaryChance, boolean perTickUsage) {
         this.itemInput = Objects.requireNonNull(itemInput, "Input cannot be null.");
         this.chemicalInput = Objects.requireNonNull(chemicalInput, "Chemical input cannot be null.");
-        if (mainOutput == null && secondaryOutput == null) {
+        Objects.requireNonNull(mainOutput, "Main output cannot be null.");
+        Objects.requireNonNull(secondaryOutput, "Secondary output cannot be null.");
+        if (mainOutput.isEmpty() && secondaryOutput.isEmpty()) {
             throw new IllegalArgumentException("At least one output must not be empty.");
         } else if (secondaryChance < 0 || secondaryChance > 1) {
             throw new IllegalArgumentException("Secondary output chance must be at least zero and at most one.");
-        } else if (mainOutput == null) {
+        } else if (mainOutput.isEmpty()) {
             if (secondaryChance == 0 || secondaryChance == 1) {
                 throw new IllegalArgumentException("Secondary output must have a chance greater than zero and less than one.");
             }
-        } else if (secondaryOutput == null && secondaryChance != 0) {
+        } else if (secondaryOutput.isEmpty() && secondaryChance != 0) {
             throw new IllegalArgumentException("If there is no secondary output, the chance of getting the secondary output should be zero.");
         }
-        this.mainOutput = mainOutput;
-        this.secondaryOutput = secondaryOutput;
+        this.mainOutput = mainOutput.copy();
+        this.secondaryOutput = secondaryOutput.copy();
         this.secondaryChance = secondaryChance;
 
         this.perTickUsage = perTickUsage;
@@ -77,12 +75,12 @@ public class BasicPlantingRecipe extends PlantingRecipe {
 
     @Override
     public List<ItemStack> getMainOutputDefinition() {
-        return mainOutput == null ? Collections.emptyList() : Collections.singletonList(mainOutput.create());
+        return mainOutput.isEmpty() ? Collections.emptyList() : Collections.singletonList(mainOutput);
     }
 
     @Override
     public List<ItemStack> getSecondaryOutputDefinition() {
-        return secondaryOutput == null ? Collections.emptyList() : Collections.singletonList(secondaryOutput.create());
+        return secondaryOutput.isEmpty() ? Collections.emptyList() : Collections.singletonList(secondaryOutput);
     }
 
     @Override
@@ -95,8 +93,8 @@ public class BasicPlantingRecipe extends PlantingRecipe {
      *
      * @return the uncopied basic output, or empty if the value is ItemStack.EMPTY
      */
-    public Optional<ItemStackTemplate> getMainOutputRaw() {
-        return Optional.ofNullable(this.mainOutput);
+    public Optional<ItemStack> getMainOutputRaw() {
+        return this.mainOutput.isEmpty() ? Optional.empty() : Optional.of(this.mainOutput);
     }
 
     /**
@@ -104,8 +102,8 @@ public class BasicPlantingRecipe extends PlantingRecipe {
      *
      * @return the uncopied basic output
      */
-    public Optional<ItemStackTemplate> getSecondaryOutputRaw() {
-        return Optional.ofNullable(this.secondaryOutput);
+    public Optional<ItemStack> getSecondaryOutputRaw() {
+        return this.secondaryOutput.isEmpty() ? Optional.empty() : Optional.of(this.secondaryOutput);
     }
 
     @Override
@@ -115,7 +113,7 @@ public class BasicPlantingRecipe extends PlantingRecipe {
     }
 
     @Override
-    public RecipeSerializer<BasicPlantingRecipe> getSerializer() {
+    public RecipeSerializer<?> getSerializer() {
         return MoreMachineRecipeSerializers.PLANTING.get();
     }
 
@@ -127,15 +125,19 @@ public class BasicPlantingRecipe extends PlantingRecipe {
             return false;
         }
         BasicPlantingRecipe other = (BasicPlantingRecipe) o;
-        return secondaryChance == other.secondaryChance && itemInput.equals(other.itemInput) && chemicalInput.equals(other.chemicalInput) && Objects.equals(mainOutput, other.mainOutput) && Objects.equals(secondaryOutput, other.secondaryOutput);
+        return secondaryChance == other.secondaryChance && itemInput.equals(other.itemInput) && chemicalInput.equals(other.chemicalInput) && ItemStack.matches(mainOutput, other.mainOutput) && ItemStack.matches(secondaryOutput, other.secondaryOutput);
     }
 
     @Override
     public int hashCode() {
         int hash = 31 * itemInput.hashCode() + chemicalInput.hashCode();
         hash = 31 * hash + Double.hashCode(secondaryChance);
-        hash = 31 * hash + Objects.hashCode(mainOutput);
-        hash = 31 * hash + Objects.hashCode(secondaryOutput);
+        hash = 31 * hash + ItemStack.hashItemAndComponents(mainOutput);
+        hash = 31 * hash + mainOutput.getCount();
+        if (!secondaryOutput.isEmpty()) {
+            hash = 31 * hash + ItemStack.hashItemAndComponents(secondaryOutput);
+            hash = 31 * hash + secondaryOutput.getCount();
+        }
         return hash;
     }
 
@@ -149,18 +151,18 @@ public class BasicPlantingRecipe extends PlantingRecipe {
 
         @Override
         public ItemStack getMainOutput() {
-            return mainOutput == null ? ItemStack.EMPTY : mainOutput.create();
+            return mainOutput.copy();
         }
 
         @Override
         public ItemStack getMaxSecondaryOutput() {
-            return secondaryChance > 0 && secondaryOutput != null ? secondaryOutput.create() : ItemStack.EMPTY;
+            return secondaryChance > 0 ? secondaryOutput.copy() : ItemStack.EMPTY;
         }
 
         @Override
         public ItemStack getSecondaryOutput() {
             if (rand <= secondaryChance) {
-                return secondaryOutput == null ? ItemStack.EMPTY : secondaryOutput.create();
+                return secondaryOutput.copy();
             }
             return ItemStack.EMPTY;
         }
@@ -170,7 +172,7 @@ public class BasicPlantingRecipe extends PlantingRecipe {
             if (secondaryChance > 0) {
                 double rand = RANDOM.nextDouble();
                 if (rand <= secondaryChance) {
-                    return secondaryOutput == null ? ItemStack.EMPTY : secondaryOutput.create();
+                    return secondaryOutput.copy();
                 }
             }
             return ItemStack.EMPTY;

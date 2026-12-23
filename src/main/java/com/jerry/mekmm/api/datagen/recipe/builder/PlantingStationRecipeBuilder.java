@@ -7,7 +7,6 @@ import mekanism.api.datagen.recipe.MekanismRecipeBuilder;
 import mekanism.api.recipes.ingredients.ChemicalStackIngredient;
 import mekanism.api.recipes.ingredients.ItemStackIngredient;
 
-import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Recipe;
 
@@ -92,7 +91,6 @@ public class PlantingStationRecipeBuilder extends MekanismRecipeBuilder<Planting
 
     @Override
     protected Recipe<?> asRecipe() {
-        return new BasicPlantingRecipe(itemInput, chemicalInput, mainOutput.isEmpty() ? null : ItemStackTemplate.fromNonEmptyStack(mainOutput),
-                secondaryOutput.isEmpty() ? null : ItemStackTemplate.fromNonEmptyStack(secondaryOutput), secondaryChance, perTickUsage);
+        return new BasicPlantingRecipe(itemInput, chemicalInput, mainOutput, secondaryOutput, secondaryChance, perTickUsage);
     }
 }

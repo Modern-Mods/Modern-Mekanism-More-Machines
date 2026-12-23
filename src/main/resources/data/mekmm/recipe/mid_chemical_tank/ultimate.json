@@ -2,9 +2,15 @@
   "type": "mekanism:mek_data",
   "category": "misc",
   "key": {
-    "A": "#mekanism:alloys/atomic",
-    "O": "#c:ingots/osmium",
-    "P": "mekmm:elite_mid_chemical_tank"
+    "A": {
+      "tag": "mekanism:alloys/atomic"
+    },
+    "O": {
+      "tag": "c:ingots/osmium"
+    },
+    "P": {
+      "item": "mekmm:elite_mid_chemical_tank"
+    }
   },
   "pattern": [
     "AOA",

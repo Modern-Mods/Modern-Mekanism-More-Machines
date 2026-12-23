@@ -45,6 +45,9 @@ public class ItemToChemicalUpgradeData implements IUpgradeData {
         this.inputSlots = inputSlots;
         this.outputTanks = outputTanks;
         this.sorting = sorting;
-        this.components = ITileComponent.saveToTag(provider, components);
+        this.components = new CompoundTag();
+        for (ITileComponent component : components) {
+            component.write(this.components, provider);
+        }
     }
 }

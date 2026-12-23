@@ -121,9 +121,9 @@ public class MoreMachineBounding {
             Direction facing = Attribute.getFacing(state);
             if (facing == null) return false;
             // 获取垂直于朝向的水平轴
-            Vec3i axis = facing.getClockWise().getUnitVec3i();
+            Vec3i axis = facing.getClockWise().getNormal();
             // 朝向的前方
-            Vec3i front = facing.getOpposite().getUnitVec3i();
+            Vec3i front = facing.getOpposite().getNormal();
             // 底座
             for (int x = -3; x <= 3; x++) {
                 for (int z = -3; z <= 3; z++) {
@@ -243,9 +243,9 @@ public class MoreMachineBounding {
             Direction left = facing.getClockWise();
             Direction right = facing.getCounterClockWise();
             // 获取垂直于朝向的水平轴
-            Vec3i axis = facing.getClockWise().getUnitVec3i();
+            Vec3i axis = facing.getClockWise().getNormal();
             // 朝向的前方
-            Vec3i front = facing.getOpposite().getUnitVec3i();
+            Vec3i front = facing.getOpposite().getNormal();
             // 底座
             for (int x = -3; x <= 3; x++) {
                 for (int z = -3; z <= 3; z++) {
@@ -275,15 +275,15 @@ public class MoreMachineBounding {
             }
             // 屏幕上面的板子
             for (int i = -1; i <= 1; i++) {
-                mutable.setWithOffset(pos, getX(facing.getUnitVec3i(), facing.getClockWise().getUnitVec3i(), i), 2, getZ(facing.getUnitVec3i(), facing.getClockWise().getUnitVec3i(), i));
+                mutable.setWithOffset(pos, getX(facing.getNormal(), facing.getClockWise().getNormal(), i), 2, getZ(facing.getNormal(), facing.getClockWise().getNormal(), i));
                 if (!predicate.accept(level, mutable, data)) {
                     return false;
                 }
-                mutable.setWithOffset(pos, getX(left.getUnitVec3i(), left.getClockWise().getUnitVec3i(), i), 2, getZ(left.getUnitVec3i(), left.getClockWise().getUnitVec3i(), i));
+                mutable.setWithOffset(pos, getX(left.getNormal(), left.getClockWise().getNormal(), i), 2, getZ(left.getNormal(), left.getClockWise().getNormal(), i));
                 if (!predicate.accept(level, mutable, data)) {
                     return false;
                 }
-                mutable.setWithOffset(pos, getX(right.getUnitVec3i(), right.getClockWise().getUnitVec3i(), i), 2, getZ(right.getUnitVec3i(), right.getClockWise().getUnitVec3i(), i));
+                mutable.setWithOffset(pos, getX(right.getNormal(), right.getClockWise().getNormal(), i), 2, getZ(right.getNormal(), right.getClockWise().getNormal(), i));
                 if (!predicate.accept(level, mutable, data)) {
                     return false;
                 }

@@ -1,6 +1,5 @@
 package com.jerry.mekmm.common.tile.factory;
 
-import mekanism.common.util.NBTUtils;
 import com.jerry.mekmm.api.recipes.TripleItemToItemRecipe;
 import com.jerry.mekmm.api.recipes.cache.ThreeInputCachedRecipe;
 import com.jerry.mekmm.client.recipe_viewer.MoreMachineRecipeViewerRecipeType;
@@ -165,8 +164,8 @@ public class TileEntityPressingFactory extends TileEntityMoreMachineItemToItemFa
     public void parseUpgradeData(@NotNull Provider provider, @NotNull IUpgradeData upgradeData) {
         if (upgradeData instanceof TripleItemToItemUpgradeData data) {
             super.parseUpgradeData(provider, upgradeData);
-            NBTUtils.copyViaNbt(provider, data.secondarySlot, secondarySlot);
-            NBTUtils.copyViaNbt(provider, data.tertiarySlot, tertiarySlot);
+            secondarySlot.deserializeNBT(provider, data.secondarySlot.serializeNBT(provider));
+            tertiarySlot.deserializeNBT(provider, data.tertiarySlot.serializeNBT(provider));
         } else {
             super.parseUpgradeData(provider, upgradeData);
         }

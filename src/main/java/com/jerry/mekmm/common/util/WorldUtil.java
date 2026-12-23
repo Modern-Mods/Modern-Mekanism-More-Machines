@@ -31,11 +31,11 @@ public class WorldUtil {
             this.world = Objects.requireNonNull(world, "world");
             this.pos = Objects.requireNonNull(pos, "pos");
             Biome b = this.world.getBiomeManager().getBiome(this.pos).value();
-            needsRainCheck = b.getPrecipitationAt(this.pos, this.world.getSeaLevel()) != Biome.Precipitation.NONE;
+            needsRainCheck = b.getPrecipitationAt(this.pos) != Biome.Precipitation.NONE;
             // Consider the best temperature to be 0.8; biomes that are higher than that
             // will suffer an efficiency loss (semiconductors don't like heat); biomes that are cooler
             // get a boost. We scale the efficiency to around 30% so that it doesn't totally dominate
-            float tempEff = 0.3F * (0.8F - b.getTemperature(this.pos, this.world.getSeaLevel()));
+            float tempEff = 0.3F * (0.8F - b.getTemperature(this.pos));
 
             // Treat rainfall as a proxy for humidity; any humidity works as a drag on overall efficiency.
             // As with temperature, we scale it so that it doesn't overwhelm production. Note the signedness
@@ -72,7 +72,7 @@ public class WorldUtil {
 
         public CachedSolarCheck(Level world, BlockPos pos) {
             super(world, pos);
-            recheckFrequency = Mth.nextInt(world.getRandom(), MekanismUtils.TICKS_PER_HALF_SECOND, MekanismUtils.TICKS_PER_HALF_SECOND + SharedConstants.TICKS_PER_SECOND);
+            recheckFrequency = Mth.nextInt(world.random, MekanismUtils.TICKS_PER_HALF_SECOND, MekanismUtils.TICKS_PER_HALF_SECOND + SharedConstants.TICKS_PER_SECOND);
         }
 
         @Override
@@ -92,7 +92,7 @@ public class WorldUtil {
                 BlockPos above = pos.above();
                 if (world.canSeeSky(above)) {
                     BlockState state = world.getBlockState(above);
-                    canSeeSun = !state.liquid() && state.getLightDampening() <= 0;
+                    canSeeSun = !state.liquid() && state.getLightBlock(world, above) <= 0;
                 } else {
                     canSeeSun = false;
                 }
@@ -106,7 +106,7 @@ public class WorldUtil {
         if (!world.dimensionType().hasSkyLight()) {
             return 0F;
         }
-        double dayProgress = Math.floorMod(world.getDefaultClockTime(), 24_000L) / 24_000D;
+        double dayProgress = Math.floorMod(world.getDayTime(), 24_000L) / 24_000D;
         double sunRadians = dayProgress * Math.PI * 2D;
         Vec3 target = Vec3.atCenterOf(targetPos);
         Vec3 sun = target.add(Math.cos(sunRadians) * 1024D, Math.sin(sunRadians) * 1024D, 0D);

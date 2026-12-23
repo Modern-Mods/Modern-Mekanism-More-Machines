@@ -40,7 +40,7 @@ import mekanism.common.integration.computer.SpecialComputerMethodWrapper.Compute
 import mekanism.common.integration.computer.SpecialComputerMethodWrapper.ComputerIInventorySlotWrapper;
 import mekanism.common.integration.computer.annotation.ComputerMethod;
 import mekanism.common.integration.computer.annotation.WrappingComputerMethod;
-import mekanism.common.util.ComputerConstants;
+import mekanism.common.integration.computer.computercraft.ComputerConstants;
 import mekanism.common.inventory.container.slot.SlotOverlay;
 import mekanism.common.inventory.slot.EnergyInventorySlot;
 import mekanism.common.inventory.slot.FluidInventorySlot;
@@ -62,7 +62,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidStackTemplate;
 import net.neoforged.neoforge.fluids.FluidType;
 
 import org.jetbrains.annotations.NotNull;
@@ -198,7 +197,7 @@ public class TileEntityFluidReplicator extends TileEntityProgressMachine<BasicFl
     }
 
     public static boolean isValidFluidInput(FluidStack stack) {
-        return IMoreMachineDataMapTypes.INSTANCE.getFluidReplicatorRecipe(stack.typeHolder()) != null;
+        return IMoreMachineDataMapTypes.INSTANCE.getFluidReplicatorRecipe(stack.getFluidHolder()) != null;
     }
 
     public static boolean isValidChemicalInput(ChemicalStack stack) {
@@ -255,7 +254,7 @@ public class TileEntityFluidReplicator extends TileEntityProgressMachine<BasicFl
         }
 
         // if (customRecipeMap != null) {
-        // Holder<Fluid> fluidHolder = fluidStack.typeHolder();
+        // Holder<Fluid> fluidHolder = fluidStack.getFluidHolder();
         // // 如果为空则赋值为0
         // int amount =
         // customRecipeMap.getOrDefault(Objects.requireNonNull(RegistryUtils.getName(fluidHolder)).toString(), 0);
@@ -267,13 +266,13 @@ public class TileEntityFluidReplicator extends TileEntityProgressMachine<BasicFl
         // new FluidStack(fluidHolder, FluidType.BUCKET_VOLUME));
         // }
 
-        Holder<Fluid> fluidHolder = fluidStack.typeHolder();
+        Holder<Fluid> fluidHolder = fluidStack.getFluidHolder();
         FluidReplicatorRecipe recipe = IMoreMachineDataMapTypes.INSTANCE.getFluidReplicatorRecipe(fluidHolder);
         if (recipe != null) {
             return new FluidReplicatorIRecipeSingle(
                     IngredientCreatorAccess.fluid().fromHolder(fluidHolder, recipe.inputAmount()),
                     IngredientCreatorAccess.chemicalStack().fromHolder(MoreMachineChemicals.UU_MATTER, recipe.UUAmount()),
-                    new FluidStackTemplate(fluidHolder.value(), recipe.outputAmount()));
+                    new FluidStack(fluidHolder, recipe.outputAmount()));
         }
         return null;
     }

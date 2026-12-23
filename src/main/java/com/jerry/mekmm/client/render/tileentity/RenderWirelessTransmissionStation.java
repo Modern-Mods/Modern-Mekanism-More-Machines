@@ -102,7 +102,7 @@ public class RenderWirelessTransmissionStation extends MekanismTileEntityRendere
     }
 
     @Override
-    public boolean shouldRenderOffScreen() {
+    public boolean shouldRenderOffScreen(TileEntityWirelessTransmissionStation blockEntity) {
         return true;
     }
 

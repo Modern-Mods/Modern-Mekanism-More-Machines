@@ -8,10 +8,18 @@
   "type": "mekanism:mek_data",
   "category": "misc",
   "key": {
-    "A": "#evolvedmekanism:alloys/creative",
-    "C": "#c:circuits/creative",
-    "I": "#c:nether_stars",
-    "P": "mekmm:multiversal_liquifying_factory"
+    "A": {
+      "tag": "evolvedmekanism:alloys/creative"
+    },
+    "C": {
+      "tag": "c:circuits/creative"
+    },
+    "I": {
+      "tag": "c:nether_stars"
+    },
+    "P": {
+      "item": "mekmm:multiversal_liquifying_factory"
+    }
   },
   "pattern": [
     "ACA",

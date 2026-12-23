@@ -55,6 +55,9 @@ public class NutritionLiquifyingUpgradeData implements IUpgradeData {
         this.outputSlots = outputSlots;
         this.fluidTank = fluidTank;
         this.sorting = sorting;
-        this.components = ITileComponent.saveToTag(provider, components);
+        this.components = new CompoundTag();
+        for (ITileComponent component : components) {
+            component.write(this.components, provider);
+        }
     }
 }

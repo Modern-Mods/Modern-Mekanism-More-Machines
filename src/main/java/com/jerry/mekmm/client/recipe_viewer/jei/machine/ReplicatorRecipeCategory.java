@@ -22,8 +22,7 @@ import mekanism.common.inventory.container.slot.SlotOverlay;
 import mekanism.common.tile.component.config.DataType;
 
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
-import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 
 import com.mojang.serialization.Codec;
@@ -46,7 +45,7 @@ public class ReplicatorRecipeCategory extends BaseRecipeCategory<MMBasicItemStac
     private static final Codec<MMBasicItemStackChemicalToItemStackRecipe> RECIPE_CODEC = RecordCodecBuilder.create(instance -> instance.group(
             ItemStackIngredient.CODEC.fieldOf(SerializationConstants.INPUT).forGetter(MMBasicItemStackChemicalToItemStackRecipe::getItemInput),
             IngredientCreatorAccess.chemicalStack().codec().fieldOf(SerializationConstants.CHEMICAL_INPUT).forGetter(MMBasicItemStackChemicalToItemStackRecipe::getChemicalInput),
-            ItemStackTemplate.CODEC.fieldOf(SerializationConstants.OUTPUT).forGetter(MMBasicItemStackChemicalToItemStackRecipe::getOutputTemplate)).apply(instance, ReplicatorIRecipeSingle::new));
+            ItemStack.CODEC.fieldOf(SerializationConstants.OUTPUT).forGetter(MMBasicItemStackChemicalToItemStackRecipe::getOutputRaw)).apply(instance, ReplicatorIRecipeSingle::new));
 
     private final GuiGauge<?> inputGauge;
     private final GuiSlot outputSlot;
@@ -81,14 +80,14 @@ public class ReplicatorRecipeCategory extends BaseRecipeCategory<MMBasicItemStac
         initItem(builder, RecipeIngredientRole.INPUT, inputSlot, recipe.getItemInput().getRepresentations());
         initChemical(builder, RecipeIngredientRole.INPUT, inputGauge, recipe.getChemicalInput().getRepresentations());
         initItem(builder, RecipeIngredientRole.OUTPUT, outputSlot, recipe.getOutputDefinition());
-        initItem(builder, RecipeIngredientRole.CRAFTING_STATION, extra, RecipeViewerUtils.getStacksFor(recipe.getChemicalInput(), true));
+        initItem(builder, RecipeIngredientRole.CATALYST, extra, RecipeViewerUtils.getStacksFor(recipe.getChemicalInput(), true));
     }
 
     @Override
-    public @Nullable Identifier getRegistryName(MMBasicItemStackChemicalToItemStackRecipe recipe) {
+    public @Nullable ResourceLocation getRegistryName(MMBasicItemStackChemicalToItemStackRecipe recipe) {
         List<@NotNull ItemStack> representations = recipe.getItemInput().getRepresentations();
         if (representations.size() == 1) {
-            Identifier itemId = BuiltInRegistries.ITEM.getKeyOrNull(representations.getFirst().getItem());
+            ResourceLocation itemId = BuiltInRegistries.ITEM.getKeyOrNull(representations.getFirst().getItem());
             if (itemId != null) {
                 return RecipeViewerUtils.synthetic(itemId, "replicator", Mekmm.MOD_ID);
             }

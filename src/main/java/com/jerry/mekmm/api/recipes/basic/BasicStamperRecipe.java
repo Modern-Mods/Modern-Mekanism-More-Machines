@@ -1,6 +1,5 @@
 package com.jerry.mekmm.api.recipes.basic;
 
-import net.minecraft.world.item.ItemStackTemplate;
 import com.jerry.mekmm.api.recipes.MoreMachineRecipeSerializers;
 import com.jerry.mekmm.api.recipes.StamperRecipe;
 
@@ -22,18 +21,21 @@ public class BasicStamperRecipe extends StamperRecipe {
 
     protected final ItemStackIngredient input;
     protected final ItemStackIngredient mold;
-    protected final ItemStackTemplate output;
+    protected final ItemStack output;
 
     /**
      * @param input  Input.
      * @param mold   Mold.
      * @param output Output.
      */
-    public BasicStamperRecipe(ItemStackIngredient input, ItemStackIngredient mold, ItemStackTemplate output) {
+    public BasicStamperRecipe(ItemStackIngredient input, ItemStackIngredient mold, ItemStack output) {
         this.input = Objects.requireNonNull(input, "Input cannot be null.");
         this.mold = Objects.requireNonNull(mold, "Mold cannot be null.");
         Objects.requireNonNull(output, "Output cannot be null.");
-        this.output = output;
+        if (output.isEmpty()) {
+            throw new IllegalArgumentException("Output cannot be empty.");
+        }
+        this.output = output.copy();
     }
 
     @Override
@@ -54,24 +56,20 @@ public class BasicStamperRecipe extends StamperRecipe {
     @Override
     @Contract(value = "_, _ -> new", pure = true)
     public ItemStack getOutput(ItemStack input, ItemStack extra) {
-        return output.create();
+        return output.copy();
     }
 
     @Override
     public ItemStack getResultItem(HolderLookup.Provider provider) {
-        return output.create();
+        return output.copy();
     }
 
     @Override
     public List<ItemStack> getOutputDefinition() {
-        return Collections.singletonList(output.create());
+        return Collections.singletonList(output);
     }
 
     public ItemStack getOutputRaw() {
-        return output.create();
-    }
-
-    public ItemStackTemplate getOutputTemplate() {
         return output;
     }
 
@@ -88,13 +86,14 @@ public class BasicStamperRecipe extends StamperRecipe {
             return false;
         }
         BasicStamperRecipe other = (BasicStamperRecipe) o;
-        return input.equals(other.input) && mold.equals(other.mold) && output.equals(other.output);
+        return input.equals(other.input) && mold.equals(other.mold) && ItemStack.matches(output, other.output);
     }
 
     @Override
     public int hashCode() {
         int hash = Objects.hash(input, mold);
-        hash = 31 * hash + output.hashCode();
+        hash = 31 * hash + ItemStack.hashItemAndComponents(output);
+        hash = 31 * hash + output.getCount();
         return hash;
     }
 }

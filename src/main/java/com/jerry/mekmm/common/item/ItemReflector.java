@@ -15,7 +15,17 @@ public class ItemReflector extends Item {
     }
 
     public ItemReflector(int use, Properties properties) {
-        super(properties.durability(use).enchantable(5));
+        super(properties.durability(use));
+    }
+
+    @Override
+    public int getEnchantmentValue() {
+        return 5;
+    }
+
+    @Override
+    public boolean isEnchantable(@NotNull ItemStack stack) {
+        return true;
     }
 
     @Override

@@ -11,6 +11,7 @@ import com.jerry.mekmm.common.resource.MoreMachineResource;
 
 import mekanism.common.tier.FactoryTier;
 
+import fr.iglee42.evolvedmekanism.tiers.EMFactoryTier;
 
 public class MoreMachineEnumUtils {
 
@@ -40,4 +41,17 @@ public class MoreMachineEnumUtils {
      * Cached value of {@link MoreMachineResource#values()}. DO NOT MODIFY THIS LIST.
      */
     public static final MoreMachineResource[] MM_RESOURCES = MoreMachineResource.values();
+
+    /**
+     * Cached value of {@link EMFactoryTier()}(If you load it). DO NOT MODIFY THIS LIST.
+     */
+    public static FactoryTier[] EM_TIERS;
+
+    static {
+        // Compatible wit Emek
+        // 需要判断是否加载模组
+        if (Mekmm.hooks.evolvedMekanism.isLoaded()) {
+            EM_TIERS = new FactoryTier[] { EMFactoryTier.OVERCLOCKED, EMFactoryTier.QUANTUM, EMFactoryTier.DENSE, EMFactoryTier.MULTIVERSAL, EMFactoryTier.CREATIVE };
+        }
+    }
 }

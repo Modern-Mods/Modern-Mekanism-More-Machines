@@ -54,6 +54,9 @@ public class PRCUpgradeData implements IUpgradeData {
         this.outputSlots = outputSlots;
         this.outputTank = outputTank;
         this.sorting = sorting;
-        this.components = ITileComponent.saveToTag(provider, components);
+        this.components = new CompoundTag();
+        for (ITileComponent component : components) {
+            component.write(this.components, provider);
+        }
     }
 }

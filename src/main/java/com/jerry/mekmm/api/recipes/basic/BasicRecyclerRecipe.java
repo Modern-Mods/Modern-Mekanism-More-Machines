@@ -1,6 +1,5 @@
 package com.jerry.mekmm.api.recipes.basic;
 
-import net.minecraft.world.item.ItemStackTemplate;
 import com.jerry.mekmm.api.recipes.MoreMachineRecipeSerializers;
 import com.jerry.mekmm.api.recipes.RecyclerRecipe;
 
@@ -20,16 +19,18 @@ import java.util.Objects;
 public class BasicRecyclerRecipe extends RecyclerRecipe {
 
     private final ItemStackIngredient input;
-    private final ItemStackTemplate chanceOutput;
+    private final ItemStack chanceOutput;
     private final double chance;
 
-    public BasicRecyclerRecipe(ItemStackIngredient input, ItemStackTemplate chanceOutput, double chance) {
+    public BasicRecyclerRecipe(ItemStackIngredient input, ItemStack chanceOutput, double chance) {
         this.input = Objects.requireNonNull(input, "Input cannot be null.");
         Objects.requireNonNull(chanceOutput, "Output cannot be null.");
-        if (chance < 0 || chance > 1) {
+        if (chanceOutput.isEmpty()) {
+            throw new IllegalArgumentException("Output cannot be null.");
+        } else if (chance < 0 || chance > 1) {
             throw new IllegalArgumentException("Output chance must be at least zero and at most one.");
         }
-        this.chanceOutput = chanceOutput;
+        this.chanceOutput = chanceOutput.copy();
         this.chance = chance;
     }
 
@@ -50,16 +51,12 @@ public class BasicRecyclerRecipe extends RecyclerRecipe {
      * @return the uncopied basic output
      */
     public ItemStack getChanceOutputRaw() {
-        return chanceOutput.create();
-    }
-
-    public ItemStackTemplate getChanceOutputTemplate() {
-        return chanceOutput;
+        return this.chanceOutput;
     }
 
     @Override
     public List<ItemStack> getChanceOutputDefinition() {
-        return Collections.singletonList(chanceOutput.create());
+        return chanceOutput.isEmpty() ? Collections.emptyList() : Collections.singletonList(chanceOutput);
     }
 
     @Override
@@ -85,13 +82,14 @@ public class BasicRecyclerRecipe extends RecyclerRecipe {
             return false;
         }
         BasicRecyclerRecipe other = (BasicRecyclerRecipe) o;
-        return input.equals(other.input) && chanceOutput.equals(other.chanceOutput) && chance == other.chance;
+        return input.equals(other.input) && ItemStack.matches(chanceOutput, other.chanceOutput) && chance == other.chance;
     }
 
     @Override
     public int hashCode() {
         int hash = input.hashCode();
-        hash = 31 * hash + chanceOutput.hashCode();
+        hash = 31 * hash + ItemStack.hashItemAndComponents(chanceOutput);
+        hash = 31 * hash + chanceOutput.getCount();
         hash = 31 * hash + Double.hashCode(chance);
         return hash;
     }
@@ -110,12 +108,12 @@ public class BasicRecyclerRecipe extends RecyclerRecipe {
         }
 
         public ItemStack getMaxChanceOutput() {
-            return chance > 0 ? chanceOutput.create() : ItemStack.EMPTY;
+            return chance > 0 ? chanceOutput.copy() : ItemStack.EMPTY;
         }
 
         public ItemStack getChanceOutput() {
             if (rand <= chance) {
-                return chanceOutput.create();
+                return chanceOutput.copy();
             }
             return ItemStack.EMPTY;
         }
@@ -124,7 +122,7 @@ public class BasicRecyclerRecipe extends RecyclerRecipe {
             if (chance > 0) {
                 double rand = RANDOM.nextDouble();
                 if (rand <= chance) {
-                    return chanceOutput.create();
+                    return chanceOutput.copy();
                 }
             }
             return ItemStack.EMPTY;

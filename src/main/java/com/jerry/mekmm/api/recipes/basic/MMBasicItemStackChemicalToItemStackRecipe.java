@@ -1,6 +1,5 @@
 package com.jerry.mekmm.api.recipes.basic;
 
-import net.minecraft.world.item.ItemStackTemplate;
 import mekanism.api.annotations.NothingNullByDefault;
 import mekanism.api.chemical.ChemicalStack;
 import mekanism.api.recipes.ItemStackChemicalToItemStackRecipe;
@@ -23,18 +22,21 @@ public abstract class MMBasicItemStackChemicalToItemStackRecipe extends ItemStac
 
     protected final ItemStackIngredient itemInput;
     protected final ChemicalStackIngredient chemicalInput;
-    protected final ItemStackTemplate output;
+    protected final ItemStack output;
 
     /**
      * @param itemInput     Item input.
      * @param chemicalInput Chemical input.
      * @param output        Output.
      */
-    public MMBasicItemStackChemicalToItemStackRecipe(ItemStackIngredient itemInput, ChemicalStackIngredient chemicalInput, ItemStackTemplate output) {
+    public MMBasicItemStackChemicalToItemStackRecipe(ItemStackIngredient itemInput, ChemicalStackIngredient chemicalInput, ItemStack output) {
         this.itemInput = Objects.requireNonNull(itemInput, "Item input cannot be null.");
         this.chemicalInput = Objects.requireNonNull(chemicalInput, "Chemical input cannot be null.");
         Objects.requireNonNull(output, "Output cannot be null.");
-        this.output = output;
+        if (output.isEmpty()) {
+            throw new IllegalArgumentException("Output cannot be empty.");
+        }
+        this.output = output.copy();
     }
 
     @Override
@@ -50,7 +52,7 @@ public abstract class MMBasicItemStackChemicalToItemStackRecipe extends ItemStac
     @Override
     @Contract(value = "_, _ -> new", pure = true)
     public ItemStack getOutput(ItemStack inputItem, ChemicalStack inputChemical) {
-        return output.create();
+        return output.copy();
     }
 
     @Override
@@ -60,7 +62,7 @@ public abstract class MMBasicItemStackChemicalToItemStackRecipe extends ItemStac
 
     @Override
     public ItemStack getResultItem(HolderLookup.Provider provider) {
-        return output.create();
+        return output.copy();
     }
 
     @Override
@@ -70,15 +72,11 @@ public abstract class MMBasicItemStackChemicalToItemStackRecipe extends ItemStac
 
     @Override
     public List<@NotNull ItemStack> getOutputDefinition() {
-        return Collections.singletonList(output.create());
+        return Collections.singletonList(output);
     }
 
     @Override
     public ItemStack getOutputRaw() {
-        return output.create();
-    }
-
-    public ItemStackTemplate getOutputTemplate() {
         return output;
     }
 }

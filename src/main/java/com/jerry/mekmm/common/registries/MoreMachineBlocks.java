@@ -34,7 +34,6 @@ import mekanism.common.attachments.containers.fluid.FluidTanksBuilder;
 import mekanism.common.attachments.containers.heat.HeatCapacitorsBuilder;
 import mekanism.common.attachments.containers.item.ItemSlotsBuilder;
 import mekanism.common.block.BlockOre;
-import mekanism.common.registration.BlockIdContext;
 import mekanism.common.block.attribute.AttributeTier;
 import mekanism.common.block.prefab.BlockTile.BlockTileModel;
 import mekanism.common.content.blocktype.Machine;
@@ -332,7 +331,7 @@ public class MoreMachineBlocks {
         String name = ore.getResource().getRegistrySuffix() + "_ore";
         BlockRegistryObject<BlockOre, ItemBlockTooltip<BlockOre>> stoneOre = MM_BLOCKS.register(name, () -> new BlockOre(ore), ItemBlockTooltip::new);
         BlockRegistryObject<BlockOre, ItemBlockTooltip<BlockOre>> deepslateOre = MM_BLOCKS.register("deepslate_" + name,
-                () -> new BlockOre(ore, BlockIdContext.legacyCopy(stoneOre.value()).mapColor(MapColor.DEEPSLATE)
+                () -> new BlockOre(ore, net.minecraft.world.level.block.state.BlockBehaviour.Properties.ofLegacyCopy(stoneOre.value()).mapColor(MapColor.DEEPSLATE)
                         .strength(4.5F, 3.0F).sound(SoundType.DEEPSLATE)),
                 ItemBlockTooltip::new);
         return new OreBlockType(stoneOre, deepslateOre);

@@ -1,9 +1,5 @@
 package com.jerry.mekmm.common.tile.machine;
 
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
-import mekanism.common.util.NBTUtils;
-import net.minecraft.core.component.DataComponentGetter;
 import com.jerry.mekmm.api.MoreMachineSerializationConstants;
 import com.jerry.mekmm.common.attachments.component.ConnectionConfig;
 import com.jerry.mekmm.common.attachments.component.WirelessConnectionManager;
@@ -65,12 +61,13 @@ import mekanism.common.util.*;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
-import mekanism.common.capabilities.LegacyCapabilityCache;
 import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
 import net.neoforged.neoforge.items.IItemHandler;
 
@@ -251,7 +248,7 @@ public class TileEntityWirelessTransmissionStation extends TileEntityConnectable
 
     private void transportItems() {
         if (itemsRate <= 0) return;
-        for (LegacyCapabilityCache<IItemHandler> cache : connectionManager.getItemCaches()) {
+        for (BlockCapabilityCache<IItemHandler, Direction> cache : connectionManager.getItemCaches()) {
             IItemHandler target = cache.getCapability();
             if (target != null) {
                 TransitRequest request = TransitRequest.definedItem(wirelessItemHandler(), 1, itemsRate, Finder.ANY);
@@ -469,19 +466,20 @@ public class TileEntityWirelessTransmissionStation extends TileEntityConnectable
     }
 
     @Override
-    public void writeReducedUpdateTag(@NotNull ValueOutput updateTag) {
-        super.writeReducedUpdateTag(updateTag);
+    public @NotNull CompoundTag getReducedUpdateTag(HolderLookup.@NotNull Provider provider) {
+        CompoundTag updateTag = super.getReducedUpdateTag(provider);
         connectionManager.saveToNBT(updateTag);
         updateTag.putLong(MoreMachineSerializationConstants.ENERGY_RATE, getEnergyRate());
         updateTag.putInt(MoreMachineSerializationConstants.FLUIDS_RATE, getFluidsRate());
         updateTag.putLong(MoreMachineSerializationConstants.CHEMICALS_RATE, getChemicalsRate());
         updateTag.putInt(MoreMachineSerializationConstants.ITEM_RATE, getItemsRate());
         updateTag.putDouble(MoreMachineSerializationConstants.HEAT_RATE, getHeatRate());
+        return updateTag;
     }
 
     @Override
-    public void handleUpdateTag(@NotNull ValueInput tag) {
-        super.handleUpdateTag(tag);
+    public void handleUpdateTag(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider provider) {
+        super.handleUpdateTag(tag, provider);
         connectionManager.loadFromNBT(tag);
         NBTUtils.setIntIfPresent(tag, MoreMachineSerializationConstants.ENERGY_RATE, this::setEnergyRate);
         NBTUtils.setIntIfPresent(tag, MoreMachineSerializationConstants.FLUIDS_RATE, this::setFluidsRate);
@@ -491,18 +489,18 @@ public class TileEntityWirelessTransmissionStation extends TileEntityConnectable
     }
 
     @Override
-    public void readSustainedData(@NotNull ValueInput dataMap) {
-        super.readSustainedData(dataMap);
-        setEnergyRate(Math.min(dataMap.getLongOr(MoreMachineSerializationConstants.ENERGY_RATE, 0), MoreMachineConfig.general.energyRate.get()));
-        setFluidsRate(Math.min(dataMap.getIntOr(MoreMachineSerializationConstants.FLUIDS_RATE, 0), MoreMachineConfig.general.fluidsRate.get()));
-        setChemicalsRate(Math.min(dataMap.getLongOr(MoreMachineSerializationConstants.CHEMICALS_RATE, 0), MoreMachineConfig.general.chemicalsRate.get()));
-        setItemsRate(Math.min(dataMap.getIntOr(MoreMachineSerializationConstants.ITEM_RATE, 0), MoreMachineConfig.general.itemsRate.get()));
-        setHeatRate(Math.min(dataMap.getDoubleOr(MoreMachineSerializationConstants.HEAT_RATE, 0), MoreMachineConfig.general.heatRate.get()));
+    public void readSustainedData(HolderLookup.Provider provider, CompoundTag dataMap) {
+        super.readSustainedData(provider, dataMap);
+        setEnergyRate(Math.min(dataMap.getLong(MoreMachineSerializationConstants.ENERGY_RATE), MoreMachineConfig.general.energyRate.get()));
+        setFluidsRate(Math.min(dataMap.getInt(MoreMachineSerializationConstants.FLUIDS_RATE), MoreMachineConfig.general.fluidsRate.get()));
+        setChemicalsRate(Math.min(dataMap.getLong(MoreMachineSerializationConstants.CHEMICALS_RATE), MoreMachineConfig.general.chemicalsRate.get()));
+        setItemsRate(Math.min(dataMap.getInt(MoreMachineSerializationConstants.ITEM_RATE), MoreMachineConfig.general.itemsRate.get()));
+        setHeatRate(Math.min(dataMap.getDouble(MoreMachineSerializationConstants.HEAT_RATE), MoreMachineConfig.general.heatRate.get()));
     }
 
     @Override
-    public void writeSustainedData(@NotNull ValueOutput dataMap) {
-        super.writeSustainedData(dataMap);
+    public void writeSustainedData(HolderLookup.Provider provider, CompoundTag dataMap) {
+        super.writeSustainedData(provider, dataMap);
         dataMap.putLong(MoreMachineSerializationConstants.ENERGY_RATE, getEnergyRate());
         dataMap.putInt(MoreMachineSerializationConstants.FLUIDS_RATE, getFluidsRate());
         dataMap.putLong(MoreMachineSerializationConstants.CHEMICALS_RATE, getChemicalsRate());
@@ -511,14 +509,14 @@ public class TileEntityWirelessTransmissionStation extends TileEntityConnectable
     }
 
     @Override
-    public void loadAdditional(@NotNull ValueInput nbt) {
-        super.loadAdditional(nbt);
+    public void loadAdditional(@NotNull CompoundTag nbt, HolderLookup.@NotNull Provider provider) {
+        super.loadAdditional(nbt, provider);
         connectionManager.loadFromNBT(nbt);
     }
 
     @Override
-    public void saveAdditional(@NotNull ValueOutput nbtTags) {
-        super.saveAdditional(nbtTags);
+    public void saveAdditional(@NotNull CompoundTag nbtTags, HolderLookup.@NotNull Provider provider) {
+        super.saveAdditional(nbtTags, provider);
         connectionManager.saveToNBT(nbtTags);
     }
 
@@ -550,7 +548,7 @@ public class TileEntityWirelessTransmissionStation extends TileEntityConnectable
     }
 
     @Override
-    protected void applyImplicitComponents(@NotNull DataComponentGetter input) {
+    protected void applyImplicitComponents(@NotNull DataComponentInput input) {
         super.applyImplicitComponents(input);
         setEnergyRate(Math.min(input.getOrDefault(MoreMachineDataComponents.ENERGY_RATE, energyRate), MoreMachineConfig.general.energyRate.get()));
         setFluidsRate(Math.min(input.getOrDefault(MoreMachineDataComponents.FLUIDS_RATE, fluidsRate), MoreMachineConfig.general.fluidsRate.get()));

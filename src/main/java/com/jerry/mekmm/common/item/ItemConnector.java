@@ -1,8 +1,5 @@
 package com.jerry.mekmm.common.item;
 
-import java.util.function.Consumer;
-import net.minecraft.world.item.component.TooltipDisplay;
-import mekanism.common.item.TooltipList;
 import com.jerry.mekmm.Mekmm;
 import com.jerry.mekmm.api.MoreMachineItemAbilities;
 import com.jerry.mekmm.api.connector.ConnectResult;
@@ -37,16 +34,16 @@ import net.minecraft.core.component.DataComponentType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ByIdMap;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemInstance;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
@@ -80,14 +77,13 @@ public class ItemConnector extends Item implements IRadialModeItem<ConnectorMode
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @NotNull Item.TooltipContext context, @NotNull TooltipDisplay display, @NotNull Consumer<Component> tooltipAdder, @NotNull TooltipFlag flag) {
-        List<Component> tooltip = TooltipList.of(tooltipAdder);
-        super.appendHoverText(stack, context, display, tooltipAdder, flag);
+    public void appendHoverText(@NotNull ItemStack stack, @NotNull Item.TooltipContext context, @NotNull List<Component> tooltip, @NotNull TooltipFlag flag) {
+        super.appendHoverText(stack, context, tooltip, flag);
         tooltip.add(MekanismLang.STATE.translateColored(EnumColor.PINK, getMode(stack)));
         // 显示绑定的源位置
         GlobalPos globalPos = getStoredPosition(stack);
         if (globalPos != null) {
-            tooltip.add(MoreMachineLang.CONNECTOR_DETAIL.translate(EnumColor.ORANGE, MoreMachineUtils.formatDim(globalPos.dimension().identifier()), EnumColor.ORANGE, MoreMachineUtils.formatPos(globalPos.pos())));
+            tooltip.add(MoreMachineLang.CONNECTOR_DETAIL.translate(EnumColor.ORANGE, MoreMachineUtils.formatDim(globalPos.dimension().location()), EnumColor.ORANGE, MoreMachineUtils.formatPos(globalPos.pos())));
         }
     }
 
@@ -98,19 +94,19 @@ public class ItemConnector extends Item implements IRadialModeItem<ConnectorMode
     }
 
     @Override
-    public boolean canPerformAction(@NotNull ItemInstance instance, @NotNull ItemAbility action) {
+    public boolean canPerformAction(@NotNull ItemStack stack, @NotNull ItemAbility action) {
         if (action == MoreMachineItemAbilities.CONNECT_CHEMICALS) {
-            return instance.get(MoreMachineDataComponents.CONNECTOR_MODE) == ConnectorMode.CHEMICALS;
+            return getMode(stack) == ConnectorMode.CHEMICALS;
         } else if (action == MoreMachineItemAbilities.CONNECT_ENERGY) {
-            return instance.get(MoreMachineDataComponents.CONNECTOR_MODE) == ConnectorMode.ENERGY;
+            return getMode(stack) == ConnectorMode.ENERGY;
         } else if (action == MoreMachineItemAbilities.CONNECT_FLUIDS) {
-            return instance.get(MoreMachineDataComponents.CONNECTOR_MODE) == ConnectorMode.FLUIDS;
+            return getMode(stack) == ConnectorMode.FLUIDS;
         } else if (action == MoreMachineItemAbilities.CONNECT_HEAT) {
-            return instance.get(MoreMachineDataComponents.CONNECTOR_MODE) == ConnectorMode.HEAT;
+            return getMode(stack) == ConnectorMode.HEAT;
         } else if (action == MoreMachineItemAbilities.CONNECT_ITEMS) {
-            return instance.get(MoreMachineDataComponents.CONNECTOR_MODE) == ConnectorMode.ITEMS;
+            return getMode(stack) == ConnectorMode.ITEMS;
         }
-        return super.canPerformAction(instance, action);
+        return super.canPerformAction(stack, action);
     }
 
     @Override
@@ -129,20 +125,20 @@ public class ItemConnector extends Item implements IRadialModeItem<ConnectorMode
             if (!(tile instanceof ITileConnect)) {
                 return InteractionResult.CONSUME;
             }
-            if (world.isClientSide()) {
-                return InteractionResult.SUCCESS;
+            if (world.isClientSide) {
+                return InteractionResult.sidedSuccess(true);
             }
             stack.set(MoreMachineDataComponents.CONNECT_FROM, GlobalPos.of(world.dimension(), pos));
-            player.sendOverlayMessage(MoreMachineLang.CONNECTOR_FROM.translate(EnumColor.INDIGO, TextComponentUtil.translate(block.getDescriptionId())));
-            return InteractionResult.SUCCESS_SERVER;
+            player.displayClientMessage(MoreMachineLang.CONNECTOR_FROM.translate(EnumColor.INDIGO, TextComponentUtil.translate(block.getDescriptionId())), true);
+            return InteractionResult.sidedSuccess(false);
         } else {
             // 禁用交互效果在MoreMachinePlayerTracker
             GlobalPos globalPos = getStoredPosition(stack);
             if (globalPos == null) {
                 return InteractionResult.CONSUME;
             }
-            if (world.isClientSide()) {
-                return InteractionResult.SUCCESS;
+            if (world.isClientSide) {
+                return InteractionResult.sidedSuccess(true);
             }
             ConnectResult result = BINDING.bind((ServerPlayer) player, world, globalPos, pos, side, getMode(stack).transmissionType, true);
             return switch (result) {
@@ -154,16 +150,16 @@ public class ItemConnector extends Item implements IRadialModeItem<ConnectorMode
     }
 
     @Override
-    public @NotNull InteractionResult use(@NotNull Level level, @NotNull Player player, @NotNull InteractionHand usedHand) {
+    public @NotNull InteractionResultHolder<ItemStack> use(@NotNull Level level, @NotNull Player player, @NotNull InteractionHand usedHand) {
         if (player.isShiftKeyDown()) {
             ItemStack connector = player.getItemInHand(usedHand);
-            if (!level.isClientSide()) {
+            if (!level.isClientSide) {
                 if (getStoredPosition(connector) != null) {
                     connector.remove(MoreMachineDataComponents.CONNECT_FROM);
-                    player.sendOverlayMessage(MoreMachineLang.CONNECTOR_CLEARED.translate());
+                    player.displayClientMessage(MoreMachineLang.CONNECTOR_CLEARED.translate(), true);
                 }
             }
-            return level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER;
+            return InteractionResultHolder.sidedSuccess(connector, level.isClientSide);
         }
         return super.use(level, player, usedHand);
     }
@@ -221,9 +217,9 @@ public class ItemConnector extends Item implements IRadialModeItem<ConnectorMode
         @Getter
         private final TransmissionType transmissionType;
         private final EnumColor color;
-        private final Identifier icon;
+        private final ResourceLocation icon;
 
-        ConnectorMode(ILangEntry langEntry, @Nullable TransmissionType transmissionType, EnumColor color, @Nullable Identifier icon) {
+        ConnectorMode(ILangEntry langEntry, @Nullable TransmissionType transmissionType, EnumColor color, @Nullable ResourceLocation icon) {
             this.serializedName = name().toLowerCase(Locale.ROOT);
             this.langEntry = langEntry;
             this.transmissionType = transmissionType;
@@ -246,7 +242,7 @@ public class ItemConnector extends Item implements IRadialModeItem<ConnectorMode
         }
 
         @Override
-        public Identifier icon() {
+        public ResourceLocation icon() {
             return icon;
         }
 

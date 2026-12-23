@@ -7,10 +7,18 @@
   ],
   "type": "mekanism:mek_data",
   "key": {
-    "B": "#c:storage_blocks/steel",
-    "C": "mekanismgenerators:wind_generator",
-    "R": "mekanism:robit",
-    "T": "mekanism:ultimate_induction_cell"
+    "B": {
+      "tag": "c:storage_blocks/steel"
+    },
+    "C": {
+      "item": "mekanismgenerators:wind_generator"
+    },
+    "R": {
+      "item": "mekanism:robit"
+    },
+    "T": {
+      "item": "mekanism:ultimate_induction_cell"
+    }
   },
   "pattern": [
     "BCB",

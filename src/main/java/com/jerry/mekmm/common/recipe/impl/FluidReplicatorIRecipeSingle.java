@@ -1,8 +1,5 @@
 package com.jerry.mekmm.common.recipe.impl;
 
-import net.neoforged.neoforge.fluids.FluidStackTemplate;
-import mekanism.api.recipes.vanilla_input.SingleFluidChemicalRecipeInput;
-import net.minecraft.world.item.crafting.Recipe;
 import com.jerry.mekmm.api.recipes.basic.BasicFluidChemicalToFluidRecipe;
 import com.jerry.mekmm.common.registries.MoreMachineBlocks;
 
@@ -23,17 +20,17 @@ public class FluidReplicatorIRecipeSingle extends BasicFluidChemicalToFluidRecip
      * @param chemicalInput Chemical input.
      * @param output        Output.
      */
-    public FluidReplicatorIRecipeSingle(FluidStackIngredient fluidInput, ChemicalStackIngredient chemicalInput, FluidStackTemplate output) {
+    public FluidReplicatorIRecipeSingle(FluidStackIngredient fluidInput, ChemicalStackIngredient chemicalInput, FluidStack output) {
         super(fluidInput, chemicalInput, output);
     }
 
     @Override
-    public RecipeSerializer<? extends Recipe<SingleFluidChemicalRecipeInput>> getSerializer() {
+    public RecipeSerializer<?> getSerializer() {
         return null;
     }
 
     @Override
-    public RecipeType<? extends Recipe<SingleFluidChemicalRecipeInput>> getType() {
+    public RecipeType<?> getType() {
         return null;
     }
 

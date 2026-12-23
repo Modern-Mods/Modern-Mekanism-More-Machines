@@ -153,9 +153,9 @@ public class TileEntityLargeWindGenerator extends TileEntityMoreMachineGenerator
             return SPEED * height / 384F;
         }
         // Shift so that a wind generator at the min build height acts as if it was at a height of zero
-        int minBuildHeight = level.getMinY();
+        int minBuildHeight = level.getMinBuildHeight();
         height -= minBuildHeight;
-        return SPEED * height / ((level.getMaxY() + 1) - minBuildHeight);
+        return SPEED * height / (level.getMaxBuildHeight() - minBuildHeight);
     }
 
     /**
@@ -167,10 +167,10 @@ public class TileEntityLargeWindGenerator extends TileEntityMoreMachineGenerator
             // Validate it isn't fluid logged to help try and prevent https://github.com/mekanism/Mekanism/issues/7344
             // Clamp the height limits as the logical bounds of the world
             if (canSeeSky(top) && !hasSameBlockNearby) {
-                int minBuildHeight = level.getMinY();
+                int minBuildHeight = level.getMinBuildHeight();
                 // Based off of how PortalForcer#createPortal calculates
                 // The minus one is to handle that the max level height is treated as exclusive
-                int maxLevelHeight = Math.min((level.getMaxY() + 1), minBuildHeight + level.dimensionType().logicalHeight()) - 1;
+                int maxLevelHeight = Math.min(level.getMaxBuildHeight(), minBuildHeight + level.dimensionType().logicalHeight()) - 1;
                 int minY = Math.max(MekanismGeneratorsConfig.generators.windGenerationMinY.get(), minBuildHeight);
                 int maxY = Math.min(MekanismGeneratorsConfig.generators.windGenerationMaxY.get(), maxLevelHeight);
                 int clampedY = Math.clamp(minY, top.getY(), maxY);

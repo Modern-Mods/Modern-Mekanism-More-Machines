@@ -3,14 +3,14 @@ package com.jerry.mekmm.api.datamaps;
 import com.jerry.mekmm.Mekmm;
 import com.jerry.mekmm.api.MoreMachineSerializationConstants;
 
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 public record SolarHeatFluid(int consumption, double generationModifier) {
 
-    public static final Identifier ID = Identifier.fromNamespaceAndPath(Mekmm.MOD_ID, "solar_heat_fluid");
+    public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(Mekmm.MOD_ID, "solar_heat_fluid");
 
     private static final Codec<Integer> CONSUMPTION_CODEC = Codec.intRange(1, Integer.MAX_VALUE);
     private static final Codec<Double> GENERATION_MODIFIER_CODEC = Codec.doubleRange(Double.MIN_VALUE, Double.MAX_VALUE);

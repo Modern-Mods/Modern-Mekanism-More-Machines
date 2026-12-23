@@ -1,7 +1,5 @@
 package com.jerry.meklm.client.render.tileentity;
 
-import mekanism.client.render.MekanismRenderer;
-import mekanism.client.render.MekanismRenderType;
 import com.jerry.meklm.client.model.LargeMachineModelCache;
 import com.jerry.meklm.common.tile.machine.TileEntityLargePigmentMixer;
 
@@ -15,12 +13,15 @@ import mekanism.client.render.tileentity.MekanismTileEntityRenderer;
 import mekanism.common.block.attribute.Attribute;
 
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider.Context;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.model.data.ModelData;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -47,8 +48,8 @@ public class RenderLargePigmentMixer extends MekanismTileEntityRenderer<TileEnti
     @Override
     public void renderWireFrame(BlockEntity tile, float partialTick, PoseStack matrix, VertexConsumer buffer) {
         if (tile instanceof TileEntityLargePigmentMixer mixer) {
-            if (lines == null) {
-                lines = Outlines.extract(LargeMachineModelCache.INSTANCE.LARGE_PIGMENT_MIXER_ROD.getQuads());
+            if (lines == null && tile.getLevel() != null) {
+                lines = Outlines.extract(LargeMachineModelCache.INSTANCE.LARGE_PIGMENT_MIXER_ROD.getBakedModel(), null, tile.getLevel().random, ModelData.EMPTY, null);
             }
             setupRenderer(mixer, partialTick, matrix);
             PoseStack.Pose pose = matrix.last();
@@ -61,8 +62,12 @@ public class RenderLargePigmentMixer extends MekanismTileEntityRenderer<TileEnti
     protected void render(TileEntityLargePigmentMixer tile, float partialTick, PoseStack matrix, MultiBufferSource renderer, int light, int overlayLight, ProfilerFiller profiler) {
         setupRenderer(tile, partialTick, matrix);
         PoseStack.Pose entry = matrix.last();
-        VertexConsumer buffer = renderer.getBuffer(MekanismRenderType.BLOCK_SOLID);
-        MekanismRenderer.putQuads(buffer, entry, LargeMachineModelCache.INSTANCE.LARGE_PIGMENT_MIXER_ROD.getQuads(), light, overlayLight, -1);
+        VertexConsumer buffer = renderer.getBuffer(Sheets.solidBlockSheet());
+        if (tile.getLevel() != null) {
+            for (BakedQuad quad : LargeMachineModelCache.INSTANCE.LARGE_PIGMENT_MIXER_ROD.getQuads(tile.getLevel().random)) {
+                buffer.putBulkData(entry, quad, 1, 1, 1, 1, light, overlayLight);
+            }
+        }
         matrix.popPose();
     }
 

@@ -2,9 +2,15 @@
   "type": "mekanism:mek_data",
   "category": "misc",
   "key": {
-    "A": "#mekanism:alloys/reinforced",
-    "O": "#c:ingots/osmium",
-    "P": "mekmm:advanced_max_chemical_tank"
+    "A": {
+      "tag": "mekanism:alloys/reinforced"
+    },
+    "O": {
+      "tag": "c:ingots/osmium"
+    },
+    "P": {
+      "item": "mekmm:advanced_max_chemical_tank"
+    }
   },
   "pattern": [
     "AOA",

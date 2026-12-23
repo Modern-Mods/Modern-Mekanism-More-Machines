@@ -14,7 +14,7 @@ import mekanism.common.util.EnumUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 
 import com.mojang.serialization.Codec;
@@ -26,7 +26,7 @@ import java.util.function.Function;
 public class MoreMachineUtils {
 
     // 维度居然没有翻译文件。。。
-    public static Component formatDim(Identifier id) {
+    public static Component formatDim(ResourceLocation id) {
         return Component.translatableWithFallback(id.toLanguageKey("dimension"), id.toString());
     }
 
@@ -50,10 +50,21 @@ public class MoreMachineUtils {
     }
 
     /**
-     * @return the factory tiers that get MoreMachine factories.
+     * 为了适配EMek，由于它在mixin没有采用重载序列化与反序列化的操作，导致Mek的FactoryTier识别不到新加入的Tier
+     * 因此需要在有Emek时将两个数组手动合并为一个。
+     *
+     * @return FactoryTier[]
      */
     public static FactoryTier[] getFactoryTier() {
-        return EnumUtils.FACTORY_TIERS;
+        // Compatible wit Emek
+        if (Mekmm.hooks.evolvedMekanism.isLoaded()) {
+            FactoryTier[] mergedTiers;
+            mergedTiers = Arrays.copyOf(EnumUtils.FACTORY_TIERS, EnumUtils.FACTORY_TIERS.length + MoreMachineEnumUtils.EM_TIERS.length);
+            System.arraycopy(MoreMachineEnumUtils.EM_TIERS, 0, mergedTiers, EnumUtils.FACTORY_TIERS.length, MoreMachineEnumUtils.EM_TIERS.length);
+            return mergedTiers;
+        } else {
+            return EnumUtils.FACTORY_TIERS;
+        }
     }
 
     // 从MekanismUtils的isSameTypeFactory单拎出来的

@@ -3,10 +3,10 @@ package com.jerry.mekmm.common.block;
 import com.jerry.mekmm.common.resource.MoreMachineBlockResourceInfo;
 
 import mekanism.common.block.BlockMekanism;
-import mekanism.common.registration.BlockIdContext;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 
 import org.jetbrains.annotations.NotNull;
@@ -17,7 +17,7 @@ public class BlockMoreMachineResource extends BlockMekanism {
     private final MoreMachineBlockResourceInfo resource;
 
     public BlockMoreMachineResource(@NotNull MoreMachineBlockResourceInfo resource) {
-        super(resource.modifyProperties(BlockIdContext.properties().requiresCorrectToolForDrops()));
+        super(resource.modifyProperties(BlockBehaviour.Properties.of().requiresCorrectToolForDrops()));
         this.resource = resource;
     }
 

@@ -1,6 +1,6 @@
 package com.jerry.mekmm.common.tags;
 
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
@@ -20,7 +20,7 @@ public class MoreMachineTags {
         public static final TagKey<Block> RAW_SILVER_STORAGE_BLOCKS = commonTag("storage_blocks/raw_silver");
 
         private static TagKey<Block> commonTag(String name) {
-            return BlockTags.create(Identifier.fromNamespaceAndPath("c", name));
+            return BlockTags.create(ResourceLocation.fromNamespaceAndPath("c", name));
         }
     }
 
@@ -31,7 +31,7 @@ public class MoreMachineTags {
         public static final TagKey<Item> SILVER_ORES = commonTag("ores/silver");
 
         private static TagKey<Item> commonTag(String name) {
-            return ItemTags.create(Identifier.fromNamespaceAndPath("c", name));
+            return ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", name));
         }
     }
 }

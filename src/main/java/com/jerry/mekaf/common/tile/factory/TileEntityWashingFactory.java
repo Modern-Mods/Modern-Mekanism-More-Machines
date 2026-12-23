@@ -1,6 +1,5 @@
 package com.jerry.mekaf.common.tile.factory;
 
-import mekanism.common.util.NBTUtils;
 import com.jerry.mekaf.common.block.attribute.AttributeAdvancedFactoryType;
 import com.jerry.mekaf.common.content.blocktype.AdvancedFactoryType;
 import com.jerry.mekaf.common.tile.factory.base.TileEntityChemicalToChemicalFactory;
@@ -56,6 +55,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.fluids.FluidStack;
 
+import fr.iglee42.evolvedmekanism.tiers.EMFactoryTier;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -123,6 +123,9 @@ public class TileEntityWashingFactory extends TileEntityChemicalToChemicalFactor
     }
 
     private int slotX() {
+        if (Mekmm.hooks.evolvedMekanism.isLoaded() && tier.ordinal() >= EMFactoryTier.OVERCLOCKED.ordinal()) {
+            return 214 + 38 * (tier.ordinal() - 3);
+        }
         return tier == FactoryTier.ULTIMATE ? 214 : 180;
     }
 
@@ -211,9 +214,9 @@ public class TileEntityWashingFactory extends TileEntityChemicalToChemicalFactor
     public void parseUpgradeData(HolderLookup.Provider provider, @NotNull IUpgradeData upgradeData) {
         if (upgradeData instanceof FluidChemicalToChemicalUpgradeData data) {
             super.parseUpgradeData(provider, upgradeData);
-            NBTUtils.copyViaNbt(provider, data.inputTank, fluidTank);
-            NBTUtils.copyViaNbt(provider, data.fluidInputSlot, fluidSlot);
-            NBTUtils.copyViaNbt(provider, data.fluidOutputSlot, fluidOutputSlot);
+            fluidTank.deserializeNBT(provider, data.inputTank.serializeNBT(provider));
+            fluidSlot.deserializeNBT(provider, data.fluidInputSlot.serializeNBT(provider));
+            fluidOutputSlot.deserializeNBT(provider, data.fluidOutputSlot.serializeNBT(provider));
         } else {
             Mekanism.logger.warn("Unhandled upgrade data.", new Throwable());
         }

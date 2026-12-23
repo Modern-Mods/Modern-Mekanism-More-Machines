@@ -6,7 +6,6 @@ import mekanism.api.annotations.NothingNullByDefault;
 import mekanism.api.datagen.recipe.MekanismRecipeBuilder;
 import mekanism.api.recipes.ingredients.ItemStackIngredient;
 
-import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Recipe;
 
@@ -35,6 +34,6 @@ public class RecyclerRecipeBuilder extends MekanismRecipeBuilder<RecyclerRecipeB
 
     @Override
     protected Recipe<?> asRecipe() {
-        return new BasicRecyclerRecipe(input, ItemStackTemplate.fromNonEmptyStack(chanceOutput), chance);
+        return new BasicRecyclerRecipe(input, chanceOutput, chance);
     }
 }

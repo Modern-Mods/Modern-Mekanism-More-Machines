@@ -8,7 +8,6 @@ import mekanism.api.datagen.recipe.MekanismRecipeBuilder;
 import mekanism.api.recipes.ingredients.ItemStackIngredient;
 
 import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.ItemStack;
 
 @NothingNullByDefault
@@ -40,7 +39,7 @@ public class TripleItemToItemRecipeBuilder extends MekanismRecipeBuilder<TripleI
         if (output.isEmpty()) {
             throw new IllegalArgumentException("This Presser recipe requires a non empty item output.");
         }
-        return new TripleItemToItemRecipeBuilder(first, second, third, output, (a, b, c, result) -> new BasicPresserRecipe(a, b, c, ItemStackTemplate.fromNonEmptyStack(result)));
+        return new TripleItemToItemRecipeBuilder(first, second, third, output, BasicPresserRecipe::new);
     }
 
     @Override
@@ -54,7 +53,7 @@ public class TripleItemToItemRecipeBuilder extends MekanismRecipeBuilder<TripleI
      * @param recipeOutput Finished Recipe Consumer.
      */
     public void build(RecipeOutput recipeOutput) {
-        build(recipeOutput, output.typeHolder());
+        build(recipeOutput, output.getItemHolder());
     }
 
     @FunctionalInterface

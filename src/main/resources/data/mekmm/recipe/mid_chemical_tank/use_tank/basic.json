@@ -2,8 +2,12 @@
   "type": "mekanism:mek_data",
   "category": "misc",
   "key": {
-    "A": "mekanism:dynamic_tank",
-    "C": "mekanism:basic_chemical_tank"
+    "A": {
+      "item": "mekanism:dynamic_tank"
+    },
+    "C": {
+      "item": "mekanism:basic_chemical_tank"
+    }
   },
   "pattern": [
     "AAA",

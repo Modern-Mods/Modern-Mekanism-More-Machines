@@ -8,7 +8,6 @@ import mekanism.api.datagen.recipe.MekanismRecipeBuilder;
 import mekanism.api.recipes.ingredients.ItemStackIngredient;
 
 import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.ItemStack;
 
 @NothingNullByDefault
@@ -40,7 +39,7 @@ public class StamperRecipeBuilder extends MekanismRecipeBuilder<StamperRecipeBui
 
     @Override
     protected StamperRecipe asRecipe() {
-        return new BasicStamperRecipe(input, mold, ItemStackTemplate.fromNonEmptyStack(output));
+        return new BasicStamperRecipe(input, mold, output);
     }
 
     /**
@@ -49,6 +48,6 @@ public class StamperRecipeBuilder extends MekanismRecipeBuilder<StamperRecipeBui
      * @param recipeOutput Finished Recipe Consumer.
      */
     public void build(RecipeOutput recipeOutput) {
-        build(recipeOutput, output.typeHolder());
+        build(recipeOutput, output.getItemHolder());
     }
 }

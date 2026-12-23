@@ -19,8 +19,7 @@ import mekanism.common.inventory.container.slot.SlotOverlay;
 import mekanism.common.tile.component.config.DataType;
 
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
-import net.neoforged.neoforge.fluids.FluidStackTemplate;
+import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 import com.mojang.serialization.Codec;
@@ -43,7 +42,7 @@ public class FluidReplicatorRecipeCategory extends BaseRecipeCategory<BasicFluid
     private static final Codec<BasicFluidChemicalToFluidRecipe> RECIPE_CODEC = RecordCodecBuilder.create(instance -> instance.group(
             FluidStackIngredient.CODEC.fieldOf(SerializationConstants.INPUT).forGetter(BasicFluidChemicalToFluidRecipe::getFluidInput),
             IngredientCreatorAccess.chemicalStack().codec().fieldOf(SerializationConstants.CHEMICAL_INPUT).forGetter(BasicFluidChemicalToFluidRecipe::getChemicalInput),
-            FluidStackTemplate.CODEC.fieldOf(SerializationConstants.OUTPUT).forGetter(BasicFluidChemicalToFluidRecipe::getOutputTemplate)).apply(instance, FluidReplicatorIRecipeSingle::new));
+            FluidStack.CODEC.fieldOf(SerializationConstants.OUTPUT).forGetter(BasicFluidChemicalToFluidRecipe::getOutputRaw)).apply(instance, FluidReplicatorIRecipeSingle::new));
 
     private final GuiGauge<?> gasInputGauge;
     private final GuiGauge<?> fluidInputGauge;
@@ -81,14 +80,14 @@ public class FluidReplicatorRecipeCategory extends BaseRecipeCategory<BasicFluid
         initFluid(builder, RecipeIngredientRole.INPUT, fluidInputGauge, recipe.getFluidInput().getRepresentations());
         initChemical(builder, RecipeIngredientRole.INPUT, gasInputGauge, recipe.getChemicalInput().getRepresentations());
         initFluid(builder, RecipeIngredientRole.OUTPUT, outputGauge, recipe.getOutputDefinition());
-        initItem(builder, RecipeIngredientRole.CRAFTING_STATION, extra, RecipeViewerUtils.getStacksFor(recipe.getChemicalInput(), true));
+        initItem(builder, RecipeIngredientRole.CATALYST, extra, RecipeViewerUtils.getStacksFor(recipe.getChemicalInput(), true));
     }
 
     @Override
-    public @Nullable Identifier getRegistryName(BasicFluidChemicalToFluidRecipe recipe) {
+    public @Nullable ResourceLocation getRegistryName(BasicFluidChemicalToFluidRecipe recipe) {
         List<@NotNull FluidStack> representations = recipe.getFluidInput().getRepresentations();
         if (representations.size() == 1) {
-            Identifier fluidId = BuiltInRegistries.FLUID.getKeyOrNull(representations.getFirst().getFluid());
+            ResourceLocation fluidId = BuiltInRegistries.FLUID.getKeyOrNull(representations.getFirst().getFluid());
             if (fluidId != null) {
                 return RecipeViewerUtils.synthetic(fluidId, "replicator", Mekmm.MOD_ID);
             }

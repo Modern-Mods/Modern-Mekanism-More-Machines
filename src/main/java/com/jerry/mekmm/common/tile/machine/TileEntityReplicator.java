@@ -1,6 +1,5 @@
 package com.jerry.mekmm.common.tile.machine;
 
-import mekanism.common.util.NBTUtils;
 import com.jerry.mekmm.api.datamaps.IMoreMachineDataMapTypes;
 import com.jerry.mekmm.api.datamaps.ItemReplicatorRecipe;
 import com.jerry.mekmm.api.recipes.basic.MMBasicItemStackChemicalToItemStackRecipe;
@@ -39,7 +38,7 @@ import mekanism.common.integration.computer.SpecialComputerMethodWrapper.Compute
 import mekanism.common.integration.computer.SpecialComputerMethodWrapper.ComputerIInventorySlotWrapper;
 import mekanism.common.integration.computer.annotation.ComputerMethod;
 import mekanism.common.integration.computer.annotation.WrappingComputerMethod;
-import mekanism.common.util.ComputerConstants;
+import mekanism.common.integration.computer.computercraft.ComputerConstants;
 import mekanism.common.inventory.container.slot.SlotOverlay;
 import mekanism.common.inventory.slot.EnergyInventorySlot;
 import mekanism.common.inventory.slot.InputInventorySlot;
@@ -60,7 +59,6 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.fluids.FluidType;
@@ -161,7 +159,7 @@ public class TileEntityReplicator extends TileEntityProgressMachine<MMBasicItemS
     }
 
     public static boolean isValidItemInput(ItemStack stack) {
-        return IMoreMachineDataMapTypes.INSTANCE.getItemReplicatorRecipe(stack.typeHolder()) != null;
+        return IMoreMachineDataMapTypes.INSTANCE.getItemReplicatorRecipe(stack.getItemHolder()) != null;
     }
 
     @Override
@@ -211,7 +209,7 @@ public class TileEntityReplicator extends TileEntityProgressMachine<MMBasicItemS
     // return null;
     // }
     // if (customRecipeMap != null) {
-    // Holder<Item> itemHolder = itemStack.typeHolder();
+    // Holder<Item> itemHolder = itemStack.getItemHolder();
     // // 如果为空则赋值为0
     // int amount = customRecipeMap.getOrDefault(RegistryUtils.getName(itemHolder).toString(), 0);
     // // 防止null和配置文件中出现0
@@ -219,7 +217,7 @@ public class TileEntityReplicator extends TileEntityProgressMachine<MMBasicItemS
     // return new ReplicatorIRecipeSingle(
     // IngredientCreatorAccess.item().fromHolder(itemHolder, 1),
     // IngredientCreatorAccess.chemicalStack().fromHolder(MoreMachineChemicals.UU_MATTER, amount),
-    // new ItemStackTemplate(itemHolder.value()));
+    // new ItemStack(itemHolder, 1));
     // }
     // return null;
     // }
@@ -228,13 +226,13 @@ public class TileEntityReplicator extends TileEntityProgressMachine<MMBasicItemS
         if (chemicalStack.isEmpty() || itemStack.isEmpty()) {
             return null;
         }
-        Holder<Item> itemHolder = itemStack.typeHolder();
+        Holder<Item> itemHolder = itemStack.getItemHolder();
         ItemReplicatorRecipe recipe = IMoreMachineDataMapTypes.INSTANCE.getItemReplicatorRecipe(itemHolder);
         if (recipe != null) {
             return new ReplicatorIRecipeSingle(
                     IngredientCreatorAccess.item().fromHolder(itemHolder, 1),
                     IngredientCreatorAccess.chemicalStack().fromHolder(MoreMachineChemicals.UU_MATTER, recipe.UUAmount()),
-                    new ItemStackTemplate(itemHolder.value()));
+                    new ItemStack(itemHolder, 1));
         }
         return null;
     }
@@ -250,8 +248,8 @@ public class TileEntityReplicator extends TileEntityProgressMachine<MMBasicItemS
             // Generic factory upgrade data handling
             super.parseUpgradeData(provider, upgradeData);
             // Copy the contents using NBT so that if it is not actually valid due to a reload we don't crash
-            NBTUtils.copyViaNbt(provider, data.stored, chemicalTank);
-            NBTUtils.copyViaNbt(provider, data.chemicalSlot, chemicalSlot);
+            chemicalTank.deserializeNBT(provider, data.stored.serializeNBT(provider));
+            chemicalSlot.deserializeNBT(provider, data.chemicalSlot.serializeNBT(provider));
         } else {
             Mekanism.logger.warn("Unhandled upgrade data.", new Throwable());
         }

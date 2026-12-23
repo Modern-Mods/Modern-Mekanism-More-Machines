@@ -1,8 +1,5 @@
 package com.jerry.meklg.common.registries;
 
-import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.server.ServerLifecycleHooks;
-import net.minecraft.server.MinecraftServer;
 import com.jerry.mekmm.Mekmm;
 import com.jerry.mekmm.api.datamaps.IMoreMachineDataMapTypes;
 import com.jerry.mekmm.common.config.MoreMachineConfig;
@@ -41,7 +38,7 @@ public class LargeGeneratorBlocks {
                             .addBasic(TileEntityLargeHeatGenerator.HEAT_CAPACITY, TileEntityLargeHeatGenerator.INVERSE_CONDUCTION_COEFFICIENT, TileEntityLargeHeatGenerator.INVERSE_INSULATION_COEFFICIENT)
                             .build())
                     .addAttachmentOnlyContainers(ContainerType.ITEM, () -> ItemSlotsBuilder.builder()
-                            .addFluidFuelSlot(0, s -> getBurnTime(s) != 0)
+                            .addFluidFuelSlot(0, s -> s.getBurnTime(null) != 0)
                             .addEnergy()
                             .build()));
 
@@ -65,7 +62,7 @@ public class LargeGeneratorBlocks {
                             .addBasic(TileEntitySolarHeatGenerator.MAX_GAS, TileEntitySolarHeatGenerator.IS_HEATED_COOLANT)
                             .build())
                     .addAttachmentOnlyContainers(ContainerType.FLUID, () -> FluidTanksBuilder.builder()
-                            .addBasic(TileEntitySolarHeatGenerator.MAX_FLUID, fluid -> IMoreMachineDataMapTypes.INSTANCE.getSolarHeatFluid(fluid.typeHolder()) != null)
+                            .addBasic(TileEntitySolarHeatGenerator.MAX_FLUID, fluid -> IMoreMachineDataMapTypes.INSTANCE.getSolarHeatFluid(fluid.getFluidHolder()) != null)
                             .build())
                     .addAttachmentOnlyContainers(ContainerType.HEAT, () -> HeatCapacitorsBuilder.builder()
                             .addBasic(TileEntitySolarHeatGenerator.HEAT_CAPACITY, TileEntitySolarHeatGenerator.INVERSE_CONDUCTION_COEFFICIENT, TileEntitySolarHeatGenerator.INVERSE_INSULATION_COEFFICIENT)
@@ -79,9 +76,4 @@ public class LargeGeneratorBlocks {
                             .build()));
 
     private LargeGeneratorBlocks() {}
-
-    private static int getBurnTime(ItemStack stack) {
-        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
-        return server == null ? 0 : stack.getBurnTime(null, server.fuelValues());
-    }
 }

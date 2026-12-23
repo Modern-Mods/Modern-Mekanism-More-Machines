@@ -1,6 +1,5 @@
 package com.jerry.meklg.common.tile.generator;
 
-import net.minecraft.world.attribute.EnvironmentAttributes;
 import com.jerry.mekmm.common.config.MoreMachineConfig;
 import com.jerry.mekmm.common.tile.prefab.TileEntityMoreMachineGenerator;
 
@@ -107,7 +106,7 @@ public class TileEntityLargeHeatGenerator extends TileEntityMoreMachineGenerator
         // Divide the burn time by 20 as that is the ratio of how much a bucket of lava would burn for
         // TODO: Eventually we may want to grab the 20 dynamically in case some mod is changing the burn time of a lava
         // bucket
-        builder.addSlot(fuelSlot = FluidFuelInventorySlot.forFuel(lavaTank, stack -> stack.getBurnTime(null, level.fuelValues()) / 20, size -> new FluidStack(Fluids.LAVA, size),
+        builder.addSlot(fuelSlot = FluidFuelInventorySlot.forFuel(lavaTank, stack -> stack.getBurnTime(null) / 20, size -> new FluidStack(Fluids.LAVA, size),
                 listener, 17, 35), RelativeSide.FRONT, RelativeSide.LEFT, RelativeSide.BACK, RelativeSide.TOP, RelativeSide.BOTTOM);
         builder.addSlot(energySlot = EnergyInventorySlot.drain(getEnergyContainer(), listener, 143, 35), RelativeSide.RIGHT);
         return builder.build();
@@ -207,7 +206,7 @@ public class TileEntityLargeHeatGenerator extends TileEntityMoreMachineGenerator
             }
             boost = passiveLavaAmount * lavaSides;
         }
-        if (level.environmentAttributes().getDimensionValue(EnvironmentAttributes.WATER_EVAPORATES)) {
+        if (level.dimensionType().ultraWarm()) {
             boost += MoreMachineConfig.generators.largeHeatGenerationNether.get();
         }
         return boost;

@@ -11,6 +11,7 @@ import mekanism.client.gui.element.gauge.GaugeType;
 import mekanism.client.gui.element.gauge.GuiChemicalGauge;
 import mekanism.client.gui.element.gauge.GuiEnergyGauge;
 import mekanism.client.gui.element.tab.GuiEnergyTab;
+import mekanism.client.render.MekanismRenderType;
 import mekanism.client.render.MekanismRenderer;
 import mekanism.client.render.lib.effect.BoltRenderer;
 import mekanism.common.MekanismLang;
@@ -21,12 +22,14 @@ import mekanism.common.lib.effect.BoltEffect;
 import mekanism.common.lib.effect.BoltEffect.BoltRenderInfo;
 import mekanism.common.util.text.TextUtils;
 
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.phys.Vec3;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.function.Supplier;
@@ -46,8 +49,10 @@ public class GuiLargeAntiprotonicNucleosynthesizer extends GuiMekanismTile<TileE
     private GuiInnerScreen screen;
 
     public GuiLargeAntiprotonicNucleosynthesizer(MekanismTileContainer<TileEntityLargeAntiprotonicNucleosynthesizer> container, Inventory inv, Component title) {
-        super(container, inv, title, DEFAULT_IMAGE_WIDTH + 20, DEFAULT_IMAGE_HEIGHT + 27);
+        super(container, inv, title);
         dynamicSlots = true;
+        imageHeight += 27;
+        imageWidth += 20;
         inventoryLabelY = imageHeight - 93;
     }
 
@@ -76,14 +81,20 @@ public class GuiLargeAntiprotonicNucleosynthesizer extends GuiMekanismTile<TileE
     }
 
     @Override
-    protected void drawForegroundText(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+    protected void drawForegroundText(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY) {
         renderTitleText(guiGraphics);
         renderInventoryText(guiGraphics);
         screen.drawScrollingString(guiGraphics, MekanismLang.PROCESS_RATE.translate(TextUtils.getPercent(tile.getProcessRate())), 0,
                 screen.getHeight() - font().lineHeight - 2, TextAlignment.CENTER, screenTextColor(), 2, false);
         super.drawForegroundText(guiGraphics, mouseX, mouseY);
+        PoseStack pose = guiGraphics.pose();
+        pose.pushPose();
+        pose.translate(0, 0, 100);
+        MultiBufferSource.BufferSource renderer = guiGraphics.bufferSource();
         float partialTicks = MekanismRenderer.getPartialTick();
         bolt.update(this, boltSupplier.get(), partialTicks);
-        // TODO(port26): lightning bolts are not drawn, Mekanism's BoltRenderer cannot render into the 26.1 gui yet
+        bolt.render(partialTicks, pose, renderer);
+        renderer.endBatch(MekanismRenderType.MEK_LIGHTNING);
+        pose.popPose();
     }
 }

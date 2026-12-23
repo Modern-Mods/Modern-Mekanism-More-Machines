@@ -1,6 +1,5 @@
 package com.jerry.mekmm.api.recipes.basic;
 
-import net.neoforged.neoforge.fluids.FluidStackTemplate;
 import com.jerry.mekmm.api.recipes.FluidChemicalToFluidRecipe;
 
 import mekanism.api.annotations.NothingNullByDefault;
@@ -21,18 +20,21 @@ public abstract class BasicFluidChemicalToFluidRecipe extends FluidChemicalToFlu
 
     protected final FluidStackIngredient fluidInput;
     protected final ChemicalStackIngredient chemicalInput;
-    protected final FluidStackTemplate output;
+    protected final FluidStack output;
 
     /**
      * @param fluidInput    Fluid input.
      * @param chemicalInput Chemical input.
      * @param output        Output.
      */
-    public BasicFluidChemicalToFluidRecipe(FluidStackIngredient fluidInput, ChemicalStackIngredient chemicalInput, FluidStackTemplate output) {
+    public BasicFluidChemicalToFluidRecipe(FluidStackIngredient fluidInput, ChemicalStackIngredient chemicalInput, FluidStack output) {
         this.fluidInput = Objects.requireNonNull(fluidInput, "Fluid input cannot be null.");
         this.chemicalInput = Objects.requireNonNull(chemicalInput, "Chemical input cannot be null.");
         Objects.requireNonNull(output, "Output cannot be null.");
-        this.output = output;
+        if (output.isEmpty()) {
+            throw new IllegalArgumentException("Output cannot be empty.");
+        }
+        this.output = output.copy();
     }
 
     @Override
@@ -52,20 +54,16 @@ public abstract class BasicFluidChemicalToFluidRecipe extends FluidChemicalToFlu
 
     @Override
     public List<FluidStack> getOutputDefinition() {
-        return Collections.singletonList(output.create());
+        return Collections.singletonList(output);
     }
 
     @Override
     @Contract(value = "_, _ -> new", pure = true)
     public FluidStack getOutput(FluidStack fluidStack, ChemicalStack chemicalStack) {
-        return output.create();
+        return output.copy();
     }
 
     public FluidStack getOutputRaw() {
-        return output.create();
-    }
-
-    public FluidStackTemplate getOutputTemplate() {
         return output;
     }
 

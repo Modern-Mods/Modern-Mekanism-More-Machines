@@ -1,6 +1,5 @@
 package com.jerry.meklg.client.model;
 
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.jerry.mekmm.Mekmm;
 import com.jerry.mekmm.client.render.outline.ModelPartOutline;
 
@@ -15,8 +14,8 @@ import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.resources.Identifier;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.resources.ResourceLocation;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -27,7 +26,7 @@ import java.util.List;
 public class ModelLargeWindGenerator extends MekanismJavaModel {
 
     public static final ModelLayerLocation LARGE_WIND_GENERATOR_LAYER = new ModelLayerLocation(Mekmm.rl("large_wind_generator"), "main");
-    private static final Identifier LARGE_WIND_GENERATOR_TEXTURE = Mekmm.rl("render/large_wind_generator.png");
+    private static final ResourceLocation LARGE_WIND_GENERATOR_TEXTURE = Mekmm.rl("render/large_wind_generator.png");
 
     private static final ModelPartData body_r1 = new ModelPartData("body_r1", CubeListBuilder.create()
             .texOffs(488, 484).addBox(-4.0F, -15.0F, -2.0F, 8.0F, 15.0F, 3.0F, new CubeDeformation(0.0F)),
@@ -472,11 +471,8 @@ public class ModelLargeWindGenerator extends MekanismJavaModel {
     private boolean baseOutlineAttempted;
 
     public ModelLargeWindGenerator(EntityModelSet entityModelSet) {
-        this(entityModelSet.bakeLayer(LARGE_WIND_GENERATOR_LAYER));
-    }
-
-    private ModelLargeWindGenerator(ModelPart root) {
-        super(root, RenderTypes::entitySolid);
+        super(RenderType::entitySolid);
+        ModelPart root = entityModelSet.bakeLayer(LARGE_WIND_GENERATOR_LAYER);
         parts = getRenderableParts(root, FAN, BODY, TOP, BASE);
         fans = FAN.getFromRoot(root);
         base = BASE.getFromRoot(root);
@@ -487,10 +483,11 @@ public class ModelLargeWindGenerator extends MekanismJavaModel {
         float baseRotation = getAbsoluteRotation(angle);
         setRotation(fans, 0F, 0F, baseRotation);
         // 渲染材质
-        renderModel(matrix, getVertexConsumer(renderer, RENDER_TYPE, hasEffect), light, overlayLight, 0xFFFFFFFF);
+        renderToBuffer(matrix, getVertexConsumer(renderer, RENDER_TYPE, hasEffect), light, overlayLight, 0xFFFFFFFF);
     }
 
-    public void renderModel(@NotNull PoseStack poseStack, @NotNull VertexConsumer vertexConsumer, int light, int overlayLight, int color) {
+    @Override
+    public void renderToBuffer(@NotNull PoseStack poseStack, @NotNull VertexConsumer vertexConsumer, int light, int overlayLight, int color) {
         renderPartsToBuffer(parts, poseStack, vertexConsumer, light, overlayLight, color);
     }
 

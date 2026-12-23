@@ -2,10 +2,18 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "A": "#c:ingots/osmium",
-    "I": "#c:ingots/iron",
-    "V": "mekanism:teleportation_core",
-    "S": "#c:ingots/steel"
+    "A": {
+      "tag": "c:ingots/osmium"
+    },
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "V": {
+      "item": "mekanism:teleportation_core"
+    },
+    "S": {
+      "tag": "c:ingots/steel"
+    }
   },
   "pattern": [
     "IV",

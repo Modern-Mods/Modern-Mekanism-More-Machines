@@ -1,88 +1,80 @@
 package com.jerry.meklg.client.render.item;
 
-import com.jerry.mekmm.Mekmm;
-import com.jerry.meklg.client.model.ModelSolarHeatGenerator;
 import com.jerry.meklm.client.model.LargeMachineModelCache;
 
-import mekanism.client.model.MekanismGeometryConfig;
-import mekanism.client.render.MekanismRenderType;
-import mekanism.client.render.MekanismRenderer;
-import mekanism.client.render.lib.RecordingBufferSource;
+import com.jerry.mekmm.Mekmm;
 
-import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.special.NoDataSpecialModelRenderer;
-import net.minecraft.client.renderer.special.SpecialModelRenderer;
-import net.minecraft.resources.Identifier;
+import mekanism.client.render.item.MekanismISTER;
 
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.client.model.data.ModelData;
+import net.neoforged.neoforge.client.model.geometry.IGeometryBakingContext;
+import net.neoforged.neoforge.client.model.geometry.StandaloneGeometryBakingContext;
+
+import com.jerry.meklg.client.model.ModelSolarHeatGenerator;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import com.mojang.serialization.MapCodec;
 import org.jetbrains.annotations.NotNull;
-import org.joml.Vector3f;
-import org.joml.Vector3fc;
 
-import java.util.function.Consumer;
+import java.util.Map;
 
-public class RenderSolarHeatGeneratorItem implements NoDataSpecialModelRenderer {
+public class RenderSolarHeatGeneratorItem extends MekanismISTER {
 
-    private static final MekanismGeometryConfig SCREEN_CONFIGURATION = new ScreenConfiguration(Mekmm.rl("block/large_machine/screen_off"));
+    private static final ResourceLocation SCREEN_OFF_TEXTURE = Mekmm.rl("block/large_machine/screen_off");
+    private static final IGeometryBakingContext BASE_CONFIGURATION = StandaloneGeometryBakingContext.builder()
+            .withGui3d(false)
+            .withUseBlockLight(false)
+            .withUseAmbientOcclusion(false)
+            .withTextures(Map.of(
+                    "#Screen1", SCREEN_OFF_TEXTURE,
+                    "#Screen2", SCREEN_OFF_TEXTURE,
+                    "#Screen3", SCREEN_OFF_TEXTURE), SCREEN_OFF_TEXTURE)
+            .build(Mekmm.rl("solar_heat_generator_screen"));
 
-    private final ModelSolarHeatGenerator solarHeatGenerator;
+    public static final RenderSolarHeatGeneratorItem RENDERER = new RenderSolarHeatGeneratorItem();
+    private static final RandomSource RANDOM = RandomSource.create();
 
-    public RenderSolarHeatGeneratorItem(ModelSolarHeatGenerator solarHeatGenerator) {
-        this.solarHeatGenerator = solarHeatGenerator;
+    private ModelSolarHeatGenerator solarHeatGenerator;
+
+    @Override
+    public void onResourceManagerReload(@NotNull ResourceManager resourceManager) {
+        solarHeatGenerator = new ModelSolarHeatGenerator(getEntityModels());
     }
 
     @Override
-    public void submit(@NotNull PoseStack matrix, @NotNull SubmitNodeCollector collector, int light, int overlayLight, boolean hasFoil, int outlineColor) {
-        RecordingBufferSource source = new RecordingBufferSource();
+    public void renderByItem(@NotNull ItemStack stack, @NotNull ItemDisplayContext displayContext, @NotNull PoseStack matrix, @NotNull MultiBufferSource renderer,
+                             int light, int overlayLight) {
         // 渲染屏幕
         matrix.pushPose();
         matrix.translate(0, -1, 0);
-        MekanismRenderer.putQuads(source.getBuffer(MekanismRenderType.BLOCK_SOLID), matrix.last(), LargeMachineModelCache.INSTANCE.SOLAR_HEAT_GENERATOR.bake(SCREEN_CONFIGURATION),
-                light, overlayLight, -1);
+        renderScreen(matrix, renderer, RANDOM, light, overlayLight);
         matrix.popPose();
 
         matrix.pushPose();
         matrix.translate(0.5, 0.5, 0.5);
         matrix.mulPose(Axis.ZP.rotationDegrees(180));
-        solarHeatGenerator.renderItem(matrix, source, 0, light, overlayLight, hasFoil);
+        solarHeatGenerator.renderItem(matrix, renderer, 0, light, overlayLight, stack.hasFoil());
         matrix.popPose();
-        source.submit(collector);
     }
 
-    @Override
-    public void getExtents(@NotNull Consumer<Vector3fc> output) {
-        output.accept(new Vector3f(-3, -1, -3));
-        output.accept(new Vector3f(4, 7, 4));
-    }
-
-    private record ScreenConfiguration(Identifier texture) implements MekanismGeometryConfig {
-
-        @Override
-        public boolean isPartVisible(@NotNull String part) {
-            return true;
-        }
-
-        @Override
-        public Identifier getTexture(@NotNull String slot) {
-            return texture;
+    public static void renderScreen(PoseStack matrix, MultiBufferSource renderer, RandomSource random, int light, int overlayLight) {
+        PoseStack.Pose entry = matrix.last();
+        VertexConsumer buffer = renderer.getBuffer(Sheets.solidBlockSheet());
+        for (BakedQuad quad : getBaseModel().getQuads(null, null, random, ModelData.EMPTY, null)) {
+            buffer.putBulkData(entry, quad, 1, 1, 1, 1, light, overlayLight);
         }
     }
 
-    public record Unbaked() implements NoDataSpecialModelRenderer.Unbaked {
-
-        public static final MapCodec<Unbaked> CODEC = MapCodec.unit(new Unbaked());
-
-        @NotNull
-        @Override
-        public MapCodec<Unbaked> type() {
-            return CODEC;
-        }
-
-        @Override
-        public RenderSolarHeatGeneratorItem bake(@NotNull SpecialModelRenderer.BakingContext context) {
-            return new RenderSolarHeatGeneratorItem(new ModelSolarHeatGenerator(context.entityModelSet()));
-        }
+    private static BakedModel getBaseModel() {
+        return LargeMachineModelCache.INSTANCE.SOLAR_HEAT_GENERATOR.bake(BASE_CONFIGURATION);
     }
 }

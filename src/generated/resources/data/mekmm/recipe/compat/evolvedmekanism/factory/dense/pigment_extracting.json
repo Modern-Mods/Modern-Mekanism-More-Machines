@@ -8,10 +8,18 @@
   "type": "mekanism:mek_data",
   "category": "misc",
   "key": {
-    "A": "#c:alloys/dense",
-    "C": "#c:circuits/dense",
-    "I": "#c:ingots/bronze",
-    "P": "mekmm:quantum_pigment_extracting_factory"
+    "A": {
+      "tag": "c:alloys/dense"
+    },
+    "C": {
+      "tag": "c:circuits/dense"
+    },
+    "I": {
+      "tag": "c:ingots/bronze"
+    },
+    "P": {
+      "item": "mekmm:quantum_pigment_extracting_factory"
+    }
   },
   "pattern": [
     "ACA",

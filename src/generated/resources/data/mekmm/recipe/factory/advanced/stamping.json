@@ -2,10 +2,18 @@
   "type": "mekanism:mek_data",
   "category": "misc",
   "key": {
-    "A": "#mekanism:alloys/infused",
-    "C": "#c:circuits/advanced",
-    "I": "#c:ingots/osmium",
-    "P": "mekmm:basic_stamping_factory"
+    "A": {
+      "tag": "mekanism:alloys/infused"
+    },
+    "C": {
+      "tag": "c:circuits/advanced"
+    },
+    "I": {
+      "tag": "c:ingots/osmium"
+    },
+    "P": {
+      "item": "mekmm:basic_stamping_factory"
+    }
   },
   "pattern": [
     "ACA",

@@ -19,10 +19,11 @@ import mekanism.common.inventory.warning.WarningTracker;
 import mekanism.common.tier.FactoryTier;
 import mekanism.common.tile.interfaces.IHasDumpButton;
 
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
+import fr.iglee42.evolvedmekanism.tiers.EMFactoryTier;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -32,10 +33,12 @@ public class GuiMoreMachineFactory extends GuiConfigurableTile<TileEntityMoreMac
     private GuiDumpButton<?> dumpButton;
 
     public GuiMoreMachineFactory(MekanismTileContainer<TileEntityMoreMachineFactory<?>> container, Inventory inv, Component title) {
-        super(container, inv, title, container.getTileEntity().tier == FactoryTier.ULTIMATE ? DEFAULT_IMAGE_WIDTH + 34 : DEFAULT_IMAGE_WIDTH, getFactoryHeight(container.getTileEntity()));
+        super(container, inv, title);
         if (tile.hasSecondaryResourceBar()) {
+            imageHeight += 11;
             inventoryLabelY = 85;
             if (tile instanceof TileEntityPlantingFactory) {
+                imageHeight += 20;
                 inventoryLabelY = 105;
             }
         } else {
@@ -43,17 +46,26 @@ public class GuiMoreMachineFactory extends GuiConfigurableTile<TileEntityMoreMac
         }
 
         if (tile.tier == FactoryTier.ULTIMATE) {
+            imageWidth += 34;
             inventoryLabelX = 26;
+        }
+        // 想尝试使用Emek的gui布局，但似乎有点麻烦，还是采用原始布局吧
+        if (isEMLoadAndTierOrdinalAboveOverLocked()) {
+            // 这里采用mekE的布局公式，但要记得减去4，因为mekE是从0开始的
+            // 这两个公式似乎并非完美，在index过大时可能会导致有细微的便宜，但未得到验证
+            int index = tile.tier.ordinal() - 4;
+            imageWidth += (36 * (index + 2)) + (2 * index);
+            inventoryLabelX = (22 * (index + 2)) - (3 * index);
         }
         titleLabelY = 4;
         dynamicSlots = true;
     }
 
-    private static int getFactoryHeight(TileEntityMoreMachineFactory<?> factory) {
-        if (!factory.hasSecondaryResourceBar()) {
-            return DEFAULT_IMAGE_HEIGHT;
+    private boolean isEMLoadAndTierOrdinalAboveOverLocked() {
+        if (Mekmm.hooks.evolvedMekanism.isLoaded()) {
+            return tile.tier.ordinal() >= EMFactoryTier.OVERCLOCKED.ordinal();
         }
-        return DEFAULT_IMAGE_HEIGHT + (factory instanceof TileEntityPlantingFactory ? 31 : 11);
+        return false;
     }
 
     @Override
@@ -91,15 +103,27 @@ public class GuiMoreMachineFactory extends GuiConfigurableTile<TileEntityMoreMac
     }
 
     private int getBarWidth() {
+        if (isEMLoadAndTierOrdinalAboveOverLocked()) {
+            // 这里采用mekE的布局公式，但要记得减去4，因为mekE是从0开始的
+            // 这两个公式似乎并非完美，在index过大时可能会导致有细微的便宜，但未得到验证
+            int index = tile.tier.ordinal() - 4;
+            return 210 + 38 * index;
+        }
         return tile.tier == FactoryTier.ULTIMATE ? 172 : 138;
     }
 
     private int getButtonX() {
+        if (isEMLoadAndTierOrdinalAboveOverLocked()) {
+            // 这里采用mekE的布局公式，但要记得减去4，因为mekE是从0开始的
+            // 这两个公式似乎并非完美，在index过大时可能会导致有细微的便宜，但未得到验证
+            int index = tile.tier.ordinal() - 4;
+            return 220 + 38 * index;
+        }
         return tile.tier == FactoryTier.ULTIMATE ? 182 : 148;
     }
 
     @Override
-    protected void drawForegroundText(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+    protected void drawForegroundText(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY) {
         renderTitleText(guiGraphics);
         renderInventoryText(guiGraphics, dumpButton == null ? getXSize() : dumpButton.getRelativeX());
         super.drawForegroundText(guiGraphics, mouseX, mouseY);

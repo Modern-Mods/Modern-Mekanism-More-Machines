@@ -1,6 +1,5 @@
 package com.jerry.mekmm.common.tile.factory;
 
-import mekanism.common.util.NBTUtils;
 import com.jerry.mekmm.api.datamaps.IMoreMachineDataMapTypes;
 import com.jerry.mekmm.api.datamaps.ItemReplicatorRecipe;
 import com.jerry.mekmm.api.recipes.basic.MMBasicItemStackChemicalToItemStackRecipe;
@@ -48,7 +47,6 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.fluids.FluidType;
@@ -149,7 +147,7 @@ public class TileEntityReplicatingFactory extends TileEntityMoreMachineItemToIte
 
     @Override
     public boolean isValidInputItem(ItemStack stack) {
-        return IMoreMachineDataMapTypes.INSTANCE.getItemReplicatorRecipe(stack.typeHolder()) != null;
+        return IMoreMachineDataMapTypes.INSTANCE.getItemReplicatorRecipe(stack.getItemHolder()) != null;
     }
 
     @Override
@@ -184,13 +182,13 @@ public class TileEntityReplicatingFactory extends TileEntityMoreMachineItemToIte
         if (chemicalStack.isEmpty() || itemStack.isEmpty()) {
             return null;
         }
-        Holder<Item> itemHolder = itemStack.typeHolder();
+        Holder<Item> itemHolder = itemStack.getItemHolder();
         ItemReplicatorRecipe recipe = IMoreMachineDataMapTypes.INSTANCE.getItemReplicatorRecipe(itemHolder);
         if (recipe != null) {
             return new ReplicatorIRecipeSingle(
                     IngredientCreatorAccess.item().fromHolder(itemHolder, 1),
                     IngredientCreatorAccess.chemicalStack().fromHolder(MoreMachineChemicals.UU_MATTER, recipe.UUAmount()),
-                    new ItemStackTemplate(itemHolder.value()));
+                    new ItemStack(itemHolder, 1));
         }
         return null;
     }
@@ -206,8 +204,8 @@ public class TileEntityReplicatingFactory extends TileEntityMoreMachineItemToIte
             // Generic factory upgrade data handling
             super.parseUpgradeData(provider, upgradeData);
             // Copy the contents using NBT so that if it is not actually valid due to a reload we don't crash
-            NBTUtils.copyViaNbt(provider, data.stored, chemicalTank);
-            NBTUtils.copyViaNbt(provider, data.chemicalSlot, chemicalSlot);
+            chemicalTank.deserializeNBT(provider, data.stored.serializeNBT(provider));
+            chemicalSlot.deserializeNBT(provider, data.chemicalSlot.serializeNBT(provider));
         } else {
             Mekanism.logger.warn("Unhandled upgrade data.", new Throwable());
         }

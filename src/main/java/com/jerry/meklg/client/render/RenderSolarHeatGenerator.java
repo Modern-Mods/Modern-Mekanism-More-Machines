@@ -27,7 +27,7 @@ public class RenderSolarHeatGenerator extends MekanismTileEntityRenderer<TileEnt
 
     public RenderSolarHeatGenerator(Context context) {
         super(context);
-        model = new ModelSolarHeatGenerator(context.entityModelSet());
+        model = new ModelSolarHeatGenerator(context.getModelSet());
     }
 
     @Override
@@ -54,7 +54,7 @@ public class RenderSolarHeatGenerator extends MekanismTileEntityRenderer<TileEnt
     }
 
     @Override
-    public boolean shouldRenderOffScreen() {
+    public boolean shouldRenderOffScreen(TileEntitySolarHeatGenerator tile) {
         return true;
     }
 

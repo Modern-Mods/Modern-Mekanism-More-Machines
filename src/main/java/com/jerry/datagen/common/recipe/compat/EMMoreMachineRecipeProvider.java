@@ -53,11 +53,11 @@ public class EMMoreMachineRecipeProvider extends CompatRecipeProvider {
             BlockRegistryObject<BlockMoreMachineFactory<?>, ItemBlockMoreMachineFactory> quantumFactory = MoreMachineBlocks.getMoreMachineFactory(EMFactoryTier.QUANTUM, type);
             BlockRegistryObject<BlockMoreMachineFactory<?>, ItemBlockMoreMachineFactory> denseFactory = MoreMachineBlocks.getMoreMachineFactory(EMFactoryTier.DENSE, type);
             BlockRegistryObject<BlockMoreMachineFactory<?>, ItemBlockMoreMachineFactory> multiversalFactory = MoreMachineBlocks.getMoreMachineFactory(EMFactoryTier.MULTIVERSAL, type);
-            addFactoryRecipe(consumer, overclockedPath, overclockedFactory, ultimateFactory.typeHolder(), uraniumIngot, EMTags.Items.ALLOYS_OVERCLOCKED, EMTags.Items.CIRCUITS_OVERCLOCKED);
-            addFactoryRecipe(consumer, quantumPath, quantumFactory, overclockedFactory.typeHolder(), tinIngot, EMTags.Items.ALLOYS_QUANTUM, EMTags.Items.CIRCUITS_QUANTUM);
-            addFactoryRecipe(consumer, densePath, denseFactory, quantumFactory.typeHolder(), MekanismTags.Items.INGOTS_BRONZE, EMTags.Items.ALLOYS_DENSE, EMTags.Items.CIRCUITS_DENSE);
-            addFactoryRecipe(consumer, multiversalPath, multiversalFactory, denseFactory.typeHolder(), Tags.Items.INGOTS_NETHERITE, EMTags.Items.ALLOYS_MULTIVERSAL, EMTags.Items.CIRCUITS_MULTIVERSAL);
-            addFactoryRecipe(consumer, creativePath, MoreMachineBlocks.getMoreMachineFactory(EMFactoryTier.CREATIVE, type), multiversalFactory.typeHolder(), Tags.Items.NETHER_STARS, EMTags.Items.ALLOYS_CREATIVE, EMTags.Items.CIRCUITS_CREATIVE_FORGE);
+            addFactoryRecipe(consumer, overclockedPath, overclockedFactory, ultimateFactory.getItemHolder(), uraniumIngot, EMTags.Items.ALLOYS_OVERCLOCKED, EMTags.Items.CIRCUITS_OVERCLOCKED);
+            addFactoryRecipe(consumer, quantumPath, quantumFactory, overclockedFactory.getItemHolder(), tinIngot, EMTags.Items.ALLOYS_QUANTUM, EMTags.Items.CIRCUITS_QUANTUM);
+            addFactoryRecipe(consumer, densePath, denseFactory, quantumFactory.getItemHolder(), MekanismTags.Items.INGOTS_BRONZE, EMTags.Items.ALLOYS_DENSE, EMTags.Items.CIRCUITS_DENSE);
+            addFactoryRecipe(consumer, multiversalPath, multiversalFactory, denseFactory.getItemHolder(), Tags.Items.INGOTS_NETHERITE, EMTags.Items.ALLOYS_MULTIVERSAL, EMTags.Items.CIRCUITS_MULTIVERSAL);
+            addFactoryRecipe(consumer, creativePath, MoreMachineBlocks.getMoreMachineFactory(EMFactoryTier.CREATIVE, type), multiversalFactory.getItemHolder(), Tags.Items.NETHER_STARS, EMTags.Items.ALLOYS_CREATIVE, EMTags.Items.CIRCUITS_CREATIVE_FORGE);
         }
     }
 

@@ -1,6 +1,5 @@
 package com.jerry.meklm.client.render.tileentity;
 
-import net.minecraft.util.LightCoordsUtil;
 import com.jerry.meklm.common.tile.machine.TileEntityLargeAntiprotonicNucleosynthesizer;
 
 import com.jerry.mekmm.common.base.MoreMachineProfilerConstants;
@@ -12,6 +11,7 @@ import mekanism.client.render.tileentity.MekanismTileEntityRenderer;
 import mekanism.client.render.tileentity.RenderEnergyCube;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider.Context;
 import net.minecraft.util.profiling.ProfilerFiller;
@@ -27,12 +27,12 @@ public class RenderLargeAntiprotonicNucleosynthesizer extends MekanismTileEntity
 
     public RenderLargeAntiprotonicNucleosynthesizer(Context context) {
         super(context);
-        core = new ModelEnergyCore(context.entityModelSet());
+        core = new ModelEnergyCore(context.getModelSet());
     }
 
     @Override
     protected void render(TileEntityLargeAntiprotonicNucleosynthesizer tile, float partialTick, PoseStack matrix, MultiBufferSource renderer, int light, int overlayLight, ProfilerFiller profiler) {
-        float ticks = Minecraft.getInstance().level.getGameTime() + partialTick;
+        float ticks = Minecraft.getInstance().levelRenderer.getTicks() + partialTick;
         float scaledTicks = 4 * ticks;
         matrix.pushPose();
         switch (tile.getDirection()) {
@@ -44,13 +44,14 @@ public class RenderLargeAntiprotonicNucleosynthesizer extends MekanismTileEntity
         matrix.scale(0.5F, 0.5F, 0.5F);
         renderCore(matrix, renderer, overlayLight, scaledTicks);
         matrix.popPose();
+        endIfNeeded(renderer, core.RENDER_TYPE);
     }
 
     private void renderCore(PoseStack matrix, MultiBufferSource renderer, int overlayLight, float scaledTicks) {
         matrix.pushPose();
         matrix.mulPose(Axis.YP.rotationDegrees(scaledTicks));
         matrix.mulPose(RenderEnergyCube.coreVec.rotationDegrees(36F + scaledTicks));
-        core.render(matrix, renderer.getBuffer(core.RENDER_TYPE), LightCoordsUtil.FULL_BRIGHT, overlayLight, EnumColor.PURPLE, 1);
+        core.render(matrix, renderer.getBuffer(core.RENDER_TYPE), LightTexture.FULL_BRIGHT, overlayLight, EnumColor.PURPLE, 1);
         matrix.popPose();
     }
 

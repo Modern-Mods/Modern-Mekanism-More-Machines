@@ -4,9 +4,8 @@ import mekanism.common.lib.transmitter.TransmissionType;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -24,19 +23,21 @@ public record ConnectionConfig(BlockPos pos, Direction direction, TransmissionTy
     /**
      * 保存到NBT
      */
-    public void toNBT(ValueOutput tag) {
+    public CompoundTag toNBT() {
+        CompoundTag tag = new CompoundTag();
         tag.putLong("pos", pos.asLong());
         tag.putByte("direction", (byte) direction.ordinal());
         tag.putByte("type", (byte) type.ordinal());
+        return tag;
     }
 
     /**
      * 从NBT加载
      */
-    public static ConnectionConfig fromNBT(ValueInput tag) {
-        BlockPos pos = BlockPos.of(tag.getLong("pos").orElseThrow());
-        Direction dir = Direction.values()[tag.getByteOr("direction", (byte) 0)];
-        TransmissionType type = TransmissionType.values()[tag.getByteOr("type", (byte) 0)];
+    public static ConnectionConfig fromNBT(CompoundTag tag) {
+        BlockPos pos = BlockPos.of(tag.getLong("pos"));
+        Direction dir = Direction.values()[(tag.getByte("direction"))];
+        TransmissionType type = TransmissionType.values()[tag.getByte("type")];
         return new ConnectionConfig(pos, dir, type);
     }
 }

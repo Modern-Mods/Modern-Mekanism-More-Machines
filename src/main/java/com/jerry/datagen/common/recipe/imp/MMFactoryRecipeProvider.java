@@ -40,10 +40,10 @@ class MMFactoryRecipeProvider implements ISubRecipeProvider {
             BlockRegistryObject<BlockMoreMachineFactory<?>, ItemBlockMoreMachineFactory> basicFactory = MoreMachineBlocks.getMoreMachineFactory(FactoryTier.BASIC, type);
             BlockRegistryObject<BlockMoreMachineFactory<?>, ItemBlockMoreMachineFactory> advancedFactory = MoreMachineBlocks.getMoreMachineFactory(FactoryTier.ADVANCED, type);
             BlockRegistryObject<BlockMoreMachineFactory<?>, ItemBlockMoreMachineFactory> eliteFactory = MoreMachineBlocks.getMoreMachineFactory(FactoryTier.ELITE, type);
-            addFactoryRecipe(consumer, basicPath, basicFactory, type.getBaseBlock().typeHolder(), Tags.Items.INGOTS_IRON, MekanismTags.Items.ALLOYS_BASIC, MekanismTags.Items.CIRCUITS_BASIC);
-            addFactoryRecipe(consumer, advancedPath, advancedFactory, basicFactory.typeHolder(), osmiumIngot, MekanismTags.Items.ALLOYS_INFUSED, MekanismTags.Items.CIRCUITS_ADVANCED);
-            addFactoryRecipe(consumer, elitePath, eliteFactory, advancedFactory.typeHolder(), Tags.Items.INGOTS_GOLD, MekanismTags.Items.ALLOYS_REINFORCED, MekanismTags.Items.CIRCUITS_ELITE);
-            addFactoryRecipe(consumer, ultimatePath, MoreMachineBlocks.getMoreMachineFactory(FactoryTier.ULTIMATE, type), eliteFactory.typeHolder(), Tags.Items.GEMS_DIAMOND, MekanismTags.Items.ALLOYS_ATOMIC, MekanismTags.Items.CIRCUITS_ULTIMATE);
+            addFactoryRecipe(consumer, basicPath, basicFactory, type.getBaseBlock().getItemHolder(), Tags.Items.INGOTS_IRON, MekanismTags.Items.ALLOYS_BASIC, MekanismTags.Items.CIRCUITS_BASIC);
+            addFactoryRecipe(consumer, advancedPath, advancedFactory, basicFactory.getItemHolder(), osmiumIngot, MekanismTags.Items.ALLOYS_INFUSED, MekanismTags.Items.CIRCUITS_ADVANCED);
+            addFactoryRecipe(consumer, elitePath, eliteFactory, advancedFactory.getItemHolder(), Tags.Items.INGOTS_GOLD, MekanismTags.Items.ALLOYS_REINFORCED, MekanismTags.Items.CIRCUITS_ELITE);
+            addFactoryRecipe(consumer, ultimatePath, MoreMachineBlocks.getMoreMachineFactory(FactoryTier.ULTIMATE, type), eliteFactory.getItemHolder(), Tags.Items.GEMS_DIAMOND, MekanismTags.Items.ALLOYS_ATOMIC, MekanismTags.Items.CIRCUITS_ULTIMATE);
         }
     }
 

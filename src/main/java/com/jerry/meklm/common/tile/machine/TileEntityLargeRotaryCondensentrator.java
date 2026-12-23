@@ -1,9 +1,5 @@
 package com.jerry.meklm.common.tile.machine;
 
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
-import mekanism.common.util.NBTUtils;
-import net.minecraft.core.component.DataComponentGetter;
 import com.jerry.meklm.common.capabilities.holder.chemical.AdjustableChemicalTankHelper;
 import com.jerry.meklm.common.capabilities.holder.fluid.AdjustableFluidTankHelper;
 import com.jerry.meklm.common.registries.LargeMachineBlocks;
@@ -40,7 +36,7 @@ import mekanism.common.integration.computer.SpecialComputerMethodWrapper.Compute
 import mekanism.common.integration.computer.SpecialComputerMethodWrapper.ComputerIInventorySlotWrapper;
 import mekanism.common.integration.computer.annotation.ComputerMethod;
 import mekanism.common.integration.computer.annotation.WrappingComputerMethod;
-import mekanism.common.util.ComputerConstants;
+import mekanism.common.integration.computer.computercraft.ComputerConstants;
 import mekanism.common.integration.energy.EnergyCompatUtils;
 import mekanism.common.inventory.container.MekanismContainer;
 import mekanism.common.inventory.container.slot.ContainerSlotType;
@@ -70,14 +66,15 @@ import mekanism.common.util.*;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.redstone.Redstone;
 import net.neoforged.neoforge.capabilities.BlockCapability;
-import mekanism.common.capabilities.LegacyCapabilityCache;
 import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidType;
@@ -115,7 +112,7 @@ public class TileEntityLargeRotaryCondensentrator extends TileEntityRecipeMachin
     @Nullable
     private List<BlockCapabilityCache<IChemicalHandler, @Nullable Direction>> leftOutputCaches;
     @Nullable
-    private List<LegacyCapabilityCache<IFluidHandler>> rightOutputCaches;
+    private List<BlockCapabilityCache<IFluidHandler, @Nullable Direction>> rightOutputCaches;
 
     @WrappingComputerMethod(wrapper = ComputerChemicalTankWrapper.class,
                             methodNames = { "getChemical", "getChemicalCapacity", "getChemicalNeeded",
@@ -268,14 +265,14 @@ public class TileEntityLargeRotaryCondensentrator extends TileEntityRecipeMachin
             leftOutputCaches = new ArrayList<>(1);
             Direction left = RelativeSide.LEFT.getDirection(getDirection());
             Direction up = RelativeSide.TOP.getDirection(getDirection());
-            leftOutputCaches.add(Capabilities.CHEMICAL.createCache((ServerLevel) level, worldPosition.offset(up.getUnitVec3i()).offset(getLeftSide().getUnitVec3i()).relative(left), left.getOpposite()));
+            leftOutputCaches.add(Capabilities.CHEMICAL.createCache((ServerLevel) level, worldPosition.offset(up.getNormal()).offset(getLeftSide().getNormal()).relative(left), left.getOpposite()));
         }
         ChemicalUtil.emit(leftOutputCaches, chemicalTank, chemicalTank.getCapacity());
         if (rightOutputCaches == null) {
             rightOutputCaches = new ArrayList<>(1);
             Direction right = RelativeSide.RIGHT.getDirection(getDirection());
             Direction up = RelativeSide.TOP.getDirection(getDirection());
-            rightOutputCaches.add(Capabilities.FLUID.createCache((ServerLevel) level, worldPosition.offset(up.getUnitVec3i()).offset(getRightSide().getUnitVec3i()).relative(right), right.getOpposite()));
+            rightOutputCaches.add(Capabilities.FLUID.createCache((ServerLevel) level, worldPosition.offset(up.getNormal()).offset(getRightSide().getNormal()).relative(right), right.getOpposite()));
         }
         FluidUtils.emit(rightOutputCaches, fluidTank, fluidTank.getCapacity());
     }
@@ -309,19 +306,19 @@ public class TileEntityLargeRotaryCondensentrator extends TileEntityRecipeMachin
     }
 
     @Override
-    public void readSustainedData(@NotNull ValueInput data) {
-        super.readSustainedData(data);
+    public void readSustainedData(HolderLookup.Provider provider, @NotNull CompoundTag data) {
+        super.readSustainedData(provider, data);
         NBTUtils.setBooleanIfPresent(data, SerializationConstants.MODE, value -> mode = value);
     }
 
     @Override
-    public void writeSustainedData(@NotNull ValueOutput data) {
-        super.writeSustainedData(data);
+    public void writeSustainedData(HolderLookup.Provider provider, CompoundTag data) {
+        super.writeSustainedData(provider, data);
         data.putBoolean(SerializationConstants.MODE, mode);
     }
 
     @Override
-    protected void applyImplicitComponents(@NotNull DataComponentGetter input) {
+    protected void applyImplicitComponents(@NotNull BlockEntity.DataComponentInput input) {
         super.applyImplicitComponents(input);
         mode = input.getOrDefault(MekanismDataComponents.ROTARY_MODE, mode);
     }

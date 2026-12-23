@@ -1,8 +1,5 @@
 package com.jerry.meklg.common.tile.generator;
 
-import mekanism.common.util.NBTUtils;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
 import com.jerry.meklm.common.capabilities.holder.chemical.AdjustableChemicalTankHelper;
 import com.jerry.meklm.common.capabilities.holder.fluid.AdjustableFluidTankHelper;
 import com.jerry.meklm.common.capabilities.holder.heat.AdjustableHeatCapacitorHelper;
@@ -59,7 +56,9 @@ import mekanism.common.util.WorldUtils;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Vec3i;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
@@ -187,7 +186,7 @@ public class TileEntitySolarHeatGenerator extends TileEntityMoreMachineGenerator
     @Override
     protected @Nullable IFluidTankHolder getInitialFluidTanks(IContentsListener listener) {
         AdjustableFluidTankHelper builder = AdjustableFluidTankHelper.forSide(facingSupplier, side -> side == RelativeSide.BACK, side -> side == RelativeSide.BACK);
-        builder.addTank(fluidTank = BasicFluidTank.input(MAX_FLUID, fluidStack -> IMoreMachineDataMapTypes.INSTANCE.getSolarHeatFluid(fluidStack.typeHolder()) != null, listener), RelativeSide.BACK);
+        builder.addTank(fluidTank = BasicFluidTank.input(MAX_FLUID, fluidStack -> IMoreMachineDataMapTypes.INSTANCE.getSolarHeatFluid(fluidStack.getFluidHolder()) != null, listener), RelativeSide.BACK);
         return builder.build();
     }
 
@@ -419,7 +418,7 @@ public class TileEntitySolarHeatGenerator extends TileEntityMoreMachineGenerator
             return null;
         }
         FluidStack fluid = fluidTank.getFluid();
-        return IMoreMachineDataMapTypes.INSTANCE.getSolarHeatFluid(fluid.typeHolder());
+        return IMoreMachineDataMapTypes.INSTANCE.getSolarHeatFluid(fluid.getFluidHolder());
     }
 
     @Nullable
@@ -567,7 +566,7 @@ public class TileEntitySolarHeatGenerator extends TileEntityMoreMachineGenerator
         if (level == null) {
             return angle;
         }
-        double dayProgress = Math.floorMod(level.getDefaultClockTime(), 24_000L) / 24_000D;
+        double dayProgress = Math.floorMod(level.getDayTime(), 24_000L) / 24_000D;
         float eastTrackingAngle = clampAngle((float) (MAX_ANGLE - (MAX_ANGLE - MIN_ANGLE) * dayProgress * 2D));
         return switch (getDirection()) {
             case EAST -> eastTrackingAngle;
@@ -618,44 +617,46 @@ public class TileEntitySolarHeatGenerator extends TileEntityMoreMachineGenerator
     }
 
     @Override
-    public void writeReducedUpdateTag(@NotNull ValueOutput updateTag) {
-        super.writeReducedUpdateTag(updateTag);
+    public @NotNull CompoundTag getReducedUpdateTag(HolderLookup.@NotNull Provider provider) {
+        CompoundTag updateTag = super.getReducedUpdateTag(provider);
         for (int slot = 0; slot < renderPanels.length; slot++) {
             updateTag.putBoolean(RENDER_PANEL_PREFIX + slot, hasReflectorInSlot(slot));
         }
+        return updateTag;
     }
 
     @Override
-    public void handleUpdateTag(@NotNull ValueInput tag) {
-        super.handleUpdateTag(tag);
+    public void handleUpdateTag(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider provider) {
+        super.handleUpdateTag(tag, provider);
         for (int slot = 0; slot < renderPanels.length; slot++) {
             String key = RENDER_PANEL_PREFIX + slot;
-            int index = slot;
-            NBTUtils.setBooleanIfPresent(tag, key, value -> renderPanels[index] = value);
+            if (tag.contains(key)) {
+                renderPanels[slot] = tag.getBoolean(key);
+            }
         }
     }
 
     @Override
-    public void readSustainedData(@NotNull ValueInput data) {
-        super.readSustainedData(data);
-        reflectorDamageProgress = data.getDoubleOr(MoreMachineSerializationConstants.REFLECTOR_DAMAGE_PROGRESS, 0);
+    public void readSustainedData(HolderLookup.Provider provider, CompoundTag data) {
+        super.readSustainedData(provider, data);
+        reflectorDamageProgress = data.getDouble(MoreMachineSerializationConstants.REFLECTOR_DAMAGE_PROGRESS);
     }
 
     @Override
-    public void writeSustainedData(@NotNull ValueOutput data) {
-        super.writeSustainedData(data);
+    public void writeSustainedData(HolderLookup.Provider provider, CompoundTag data) {
+        super.writeSustainedData(provider, data);
         data.putDouble(MoreMachineSerializationConstants.REFLECTOR_DAMAGE_PROGRESS, reflectorDamageProgress);
     }
 
     @Override
-    public void loadAdditional(@NotNull ValueInput nbt) {
-        super.loadAdditional(nbt);
-        reflectorDamageProgress = nbt.getDoubleOr(MoreMachineSerializationConstants.REFLECTOR_DAMAGE_PROGRESS, 0);
+    public void loadAdditional(@NotNull CompoundTag nbt, HolderLookup.@NotNull Provider provider) {
+        super.loadAdditional(nbt, provider);
+        reflectorDamageProgress = nbt.getDouble(MoreMachineSerializationConstants.REFLECTOR_DAMAGE_PROGRESS);
     }
 
     @Override
-    public void saveAdditional(@NotNull ValueOutput nbt) {
-        super.saveAdditional(nbt);
+    public void saveAdditional(@NotNull CompoundTag nbt, HolderLookup.@NotNull Provider provider) {
+        super.saveAdditional(nbt, provider);
         nbt.putDouble(MoreMachineSerializationConstants.REFLECTOR_DAMAGE_PROGRESS, reflectorDamageProgress);
     }
 

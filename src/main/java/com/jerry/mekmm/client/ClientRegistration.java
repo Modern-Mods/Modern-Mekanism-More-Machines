@@ -1,9 +1,5 @@
 package com.jerry.mekmm.client;
 
-import net.neoforged.neoforge.client.event.ModelEvent.RegisterStandalone;
-import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
-import net.neoforged.neoforge.client.event.RegisterSpecialModelRendererEvent;
-import com.jerry.mekmm.client.renderer.MoreMachineRenderType;
 import com.jerry.mekaf.client.gui.machine.GuiAdvancedFactory;
 import com.jerry.mekaf.common.registries.AdvancedFactoryBlocks;
 import com.jerry.mekaf.common.registries.AdvancedFactoryContainerTypes;
@@ -26,12 +22,16 @@ import com.jerry.mekmm.client.gui.machine.*;
 import com.jerry.mekmm.client.render.MachineSelectionOutline;
 import com.jerry.mekmm.client.render.RenderTickHandler;
 import com.jerry.mekmm.client.render.tileentity.RenderWirelessTransmissionStation;
+import com.jerry.mekmm.common.item.ItemConnector;
+import com.jerry.mekmm.common.item.ItemConnector.ConnectorMode;
 import com.jerry.mekmm.common.registries.MoreMachineBlocks;
 import com.jerry.mekmm.common.registries.MoreMachineContainerTypes;
+import com.jerry.mekmm.common.registries.MoreMachineItems;
 import com.jerry.mekmm.common.registries.MoreMachineTileEntityTypes;
 
 import mekanism.client.ClientRegistrationUtil;
-import mekanism.client.model.baked.TransformedBlockStateModel;
+import mekanism.client.model.baked.ExtensionBakedModel.TransformedBakedModel;
+import mekanism.client.render.RenderPropertiesProvider.MekRenderProperties;
 import mekanism.client.render.lib.QuadTransformation;
 
 import net.neoforged.api.distmarker.Dist;
@@ -41,6 +41,8 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterLayerDefinitions;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers;
 import net.neoforged.neoforge.client.event.ModelEvent.BakingCompleted;
+import net.neoforged.neoforge.client.event.ModelEvent.RegisterAdditional;
+import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -73,18 +75,18 @@ public class ClientRegistration {
         NeoForge.EVENT_BUS.register(new RenderTickHandler());
         NeoForge.EVENT_BUS.register(MachineSelectionOutline.INSTANCE);
 
-        addCustomModel(MoreMachineBlocks.WIRELESS_CHARGING_STATION, (orig, evt) -> new TransformedBlockStateModel(orig,
+        addCustomModel(MoreMachineBlocks.WIRELESS_CHARGING_STATION, (orig, evt) -> new TransformedBakedModel<Void>(orig,
                 QuadTransformation.translate(0, 1, 0)));
-        addCustomModel(MoreMachineBlocks.WIRELESS_TRANSMISSION_STATION, (orig, evt) -> new TransformedBlockStateModel(orig,
+        addCustomModel(MoreMachineBlocks.WIRELESS_TRANSMISSION_STATION, (orig, evt) -> new TransformedBakedModel<Void>(orig,
                 QuadTransformation.translate(0, 1, 0)));
         // LargeMachine
-        addCustomModel(LargeMachineBlocks.BASIC_MAX_CHEMICAL_TANK, (orig, evt) -> new TransformedBlockStateModel(orig,
+        addCustomModel(LargeMachineBlocks.BASIC_MAX_CHEMICAL_TANK, (orig, evt) -> new TransformedBakedModel<Void>(orig,
                 QuadTransformation.translate(0, 1, 0)));
-        addCustomModel(LargeMachineBlocks.ADVANCED_MAX_CHEMICAL_TANK, (orig, evt) -> new TransformedBlockStateModel(orig,
+        addCustomModel(LargeMachineBlocks.ADVANCED_MAX_CHEMICAL_TANK, (orig, evt) -> new TransformedBakedModel<Void>(orig,
                 QuadTransformation.translate(0, 1, 0)));
-        addCustomModel(LargeMachineBlocks.ELITE_MAX_CHEMICAL_TANK, (orig, evt) -> new TransformedBlockStateModel(orig,
+        addCustomModel(LargeMachineBlocks.ELITE_MAX_CHEMICAL_TANK, (orig, evt) -> new TransformedBakedModel<Void>(orig,
                 QuadTransformation.translate(0, 1, 0)));
-        addCustomModel(LargeMachineBlocks.ULTIMATE_MAX_CHEMICAL_TANK, (orig, evt) -> new TransformedBlockStateModel(orig,
+        addCustomModel(LargeMachineBlocks.ULTIMATE_MAX_CHEMICAL_TANK, (orig, evt) -> new TransformedBakedModel<Void>(orig,
                 QuadTransformation.translate(0, 1, 0)));
         // 偏移在LargeRotaryCondensentratorBakedModel中
         addCustomModel(LargeMachineBlocks.LARGE_ROTARY_CONDENSENTRATOR, (orig, evt) -> new LargeRotaryCondensentratorBakedModel(orig));
@@ -99,6 +101,16 @@ public class ClientRegistration {
             addCustomModel(LargeGeneratorBlocks.LARGE_WIND_GENERATOR, (orig, evt) -> new LargeWindGeneratorBakedModel(orig));
         }
 
+        ClientRegistrationUtil.setPropertyOverride(MoreMachineItems.CONNECTOR, Mekmm.rl("mode"), (stack, world, entity, seed) -> {
+            ConnectorMode mode = ((ItemConnector) stack.getItem()).getMode(stack);
+            return switch (mode) {
+                case ITEMS -> 1;
+                case FLUIDS -> 2;
+                case CHEMICALS -> 3;
+                case ENERGY -> 4;
+                case HEAT -> 5;
+            };
+        });
     }
 
     @SubscribeEvent
@@ -121,14 +133,11 @@ public class ClientRegistration {
     }
 
     @SubscribeEvent
-    public static void registerSpecialModelRenderers(RegisterSpecialModelRendererEvent event) {
-        event.register(Mekmm.rl("large_wind_generator"), RenderLargeWindGeneratorItem.Unbaked.CODEC);
-        event.register(Mekmm.rl("solar_heat_generator"), RenderSolarHeatGeneratorItem.Unbaked.CODEC);
-    }
-
-    @SubscribeEvent
-    public static void registerRenderPipelines(RegisterRenderPipelinesEvent event) {
-        event.registerPipeline(MoreMachineRenderType.LINES_NO_DEPTH_PIPELINE);
+    public static void registerClientReloadListeners(RegisterClientReloadListenersEvent event) {
+        if (Mekmm.hooks.mekanismgenerators.isLoaded()) {
+            event.registerReloadListener(RenderLargeWindGeneratorItem.RENDERER);
+            event.registerReloadListener(RenderSolarHeatGeneratorItem.RENDERER);
+        }
     }
 
     @SubscribeEvent
@@ -169,7 +178,7 @@ public class ClientRegistration {
     }
 
     @SubscribeEvent
-    public static void registerAdditionalModels(RegisterStandalone event) {
+    public static void registerAdditionalModels(RegisterAdditional event) {
         LargeMachineModelCache.INSTANCE.setup(event);
     }
 
@@ -185,6 +194,8 @@ public class ClientRegistration {
         ClientRegistrationUtil.registerBlockExtensions(event, AdvancedFactoryBlocks.AF_BLOCKS);
         ClientRegistrationUtil.registerBlockExtensions(event, LargeMachineBlocks.LM_BLOCKS);
         if (Mekmm.hooks.mekanismgenerators.isLoaded()) {
+            event.registerItem(new MekRenderProperties(RenderLargeWindGeneratorItem.RENDERER), LargeGeneratorBlocks.LARGE_WIND_GENERATOR.getItemHolder());
+            event.registerItem(new MekRenderProperties(RenderSolarHeatGeneratorItem.RENDERER), LargeGeneratorBlocks.SOLAR_HEAT_GENERATOR.getItemHolder());
             ClientRegistrationUtil.registerBlockExtensions(event, LargeGeneratorBlocks.LG_BLOCKS);
         }
     }

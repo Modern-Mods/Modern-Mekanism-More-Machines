@@ -2,11 +2,21 @@
   "type": "mekanism:mek_data",
   "category": "misc",
   "key": {
-    "#": "mekmm:uu_matter",
-    "A": "#mekanism:alloys/atomic",
-    "B": "minecraft:bucket",
-    "C": "#c:circuits/ultimate",
-    "X": "mekanism:steel_casing"
+    "#": {
+      "item": "mekmm:uu_matter"
+    },
+    "A": {
+      "tag": "mekanism:alloys/atomic"
+    },
+    "B": {
+      "item": "minecraft:bucket"
+    },
+    "C": {
+      "tag": "c:circuits/ultimate"
+    },
+    "X": {
+      "item": "mekanism:steel_casing"
+    }
   },
   "pattern": [
     "A#A",

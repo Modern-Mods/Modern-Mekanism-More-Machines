@@ -12,10 +12,10 @@ import mekanism.common.util.WorldUtils;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
-import mekanism.common.capabilities.LegacyCapabilityCache;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.items.IItemHandler;
@@ -67,9 +67,9 @@ public class WirelessConnectionManager {
         }
         return switch (type) {
             case ENERGY -> WorldUtils.getCapability(tile.getLevel(), Capabilities.ENERGY.block(), pos, direction) != null;
-            case FLUID -> Capabilities.FLUID.getCapabilityIfLoaded(tile.getLevel(), pos, direction) != null;
+            case FLUID -> WorldUtils.getCapability(tile.getLevel(), Capabilities.FLUID.block(), pos, direction) != null;
             case CHEMICAL -> WorldUtils.getCapability(tile.getLevel(), Capabilities.CHEMICAL.block(), pos, direction) != null;
-            case ITEM -> Capabilities.ITEM.getCapabilityIfLoaded(tile.getLevel(), pos, direction) != null;
+            case ITEM -> WorldUtils.getCapability(tile.getLevel(), Capabilities.ITEM.block(), pos, direction) != null;
             case HEAT -> WorldUtils.getCapability(tile.getLevel(), Capabilities.HEAT, pos, direction) != null;
         };
     }
@@ -90,12 +90,12 @@ public class WirelessConnectionManager {
      * 获取流体连接
      */
     @SuppressWarnings("unchecked")
-    public Collection<LegacyCapabilityCache<IFluidHandler>> getFluidCaches() {
+    public Collection<BlockCapabilityCache<IFluidHandler, @Nullable Direction>> getFluidCaches() {
         if (cacheDirty) {
             rebuildAllCaches();
         }
         List<?> rawList = capabilityCache.getOrDefault(TransmissionType.FLUID, Collections.emptyList());
-        return (Collection<LegacyCapabilityCache<IFluidHandler>>) rawList;
+        return (Collection<BlockCapabilityCache<IFluidHandler, @Nullable Direction>>) rawList;
     }
 
     /**
@@ -114,12 +114,12 @@ public class WirelessConnectionManager {
      * 获取物品连接
      */
     @SuppressWarnings("unchecked")
-    public Collection<LegacyCapabilityCache<IItemHandler>> getItemCaches() {
+    public Collection<BlockCapabilityCache<IItemHandler, @Nullable Direction>> getItemCaches() {
         if (cacheDirty) {
             rebuildAllCaches();
         }
         List<?> rawList = capabilityCache.getOrDefault(TransmissionType.ITEM, Collections.emptyList());
-        return (Collection<LegacyCapabilityCache<IItemHandler>>) rawList;
+        return (Collection<BlockCapabilityCache<IItemHandler, @Nullable Direction>>) rawList;
     }
 
     /**
@@ -195,23 +195,28 @@ public class WirelessConnectionManager {
     /**
      * 保存到NBT
      */
-    public void saveToNBT(ValueOutput tag) {
-        ValueOutput.ValueOutputList list = tag.childrenList("connections");
+    public void saveToNBT(CompoundTag tag) {
+        ListTag list = new ListTag();
         for (ConnectionConfig config : connections) {
-            config.toNBT(list.addChild());
+            list.add(config.toNBT());
         }
+        tag.put("connections", list);
     }
 
     /**
      * 从NBT加载
      */
-    public void loadFromNBT(ValueInput tag) {
+    public void loadFromNBT(CompoundTag tag) {
         connections.clear();
-        for (ValueInput child : tag.childrenListOrEmpty("connections")) {
-            try {
-                connections.add(ConnectionConfig.fromNBT(child));
-            } catch (Exception e) {
-                Mekmm.LOGGER.warn("Failed to load wireless connection: {}", e.getMessage());
+        if (tag.contains("connections", Tag.TAG_LIST)) {
+            ListTag list = tag.getList("connections", Tag.TAG_COMPOUND);
+            for (int i = 0; i < list.size(); i++) {
+                try {
+                    ConnectionConfig config = ConnectionConfig.fromNBT(list.getCompound(i));
+                    connections.add(config);
+                } catch (Exception e) {
+                    Mekmm.LOGGER.warn("Failed to load wireless connection: {}", e.getMessage());
+                }
             }
         }
         // 标记需要重建缓存

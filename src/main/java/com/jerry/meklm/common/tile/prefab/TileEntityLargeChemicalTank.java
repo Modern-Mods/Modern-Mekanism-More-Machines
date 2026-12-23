@@ -1,8 +1,5 @@
 package com.jerry.meklm.common.tile.prefab;
 
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.core.component.DataComponentGetter;
 import com.jerry.meklm.api.tier.ILargeChemicalTankTier;
 import com.jerry.meklm.common.capabilities.holder.chemical.AdjustableChemicalTankHelper;
 import com.jerry.meklm.common.capabilities.holder.chemical.LargeChemicalTankChemicalTank;
@@ -50,6 +47,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -198,7 +196,9 @@ public class TileEntityLargeChemicalTank<TIER extends ILargeChemicalTankTier> ex
             fillSlot.setStack(data.fillSlot.getStack());
             dumping = data.dumping;
             getChemicalTank().setStack(data.storedChemical);
-            ITileComponent.loadFromTag(provider, data.components, getComponents());
+            for (ITileComponent component : getComponents()) {
+                component.read(data.components, provider);
+            }
         } else {
             super.parseUpgradeData(provider, upgradeData);
         }
@@ -211,14 +211,14 @@ public class TileEntityLargeChemicalTank<TIER extends ILargeChemicalTankTier> ex
     }
 
     @Override
-    public void writeSustainedData(@NotNull ValueOutput dataMap) {
-        super.writeSustainedData(dataMap);
+    public void writeSustainedData(HolderLookup.Provider provider, CompoundTag dataMap) {
+        super.writeSustainedData(provider, dataMap);
         NBTUtils.writeEnum(dataMap, SerializationConstants.DUMP_MODE, dumping);
     }
 
     @Override
-    public void readSustainedData(@NotNull ValueInput data) {
-        super.readSustainedData(data);
+    public void readSustainedData(HolderLookup.Provider provider, @NotNull CompoundTag data) {
+        super.readSustainedData(provider, data);
         NBTUtils.setEnumIfPresent(data, SerializationConstants.DUMP_MODE, GasMode.BY_ID, mode -> dumping = mode);
     }
 
@@ -229,7 +229,7 @@ public class TileEntityLargeChemicalTank<TIER extends ILargeChemicalTankTier> ex
     }
 
     @Override
-    protected void applyImplicitComponents(@NotNull DataComponentGetter input) {
+    protected void applyImplicitComponents(@NotNull BlockEntity.DataComponentInput input) {
         super.applyImplicitComponents(input);
         dumping = input.getOrDefault(MekanismDataComponents.DUMP_MODE, dumping);
     }

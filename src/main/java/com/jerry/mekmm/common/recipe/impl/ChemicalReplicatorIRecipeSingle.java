@@ -1,7 +1,5 @@
 package com.jerry.mekmm.common.recipe.impl;
 
-import mekanism.api.recipes.vanilla_input.BiChemicalRecipeInput;
-import net.minecraft.world.item.crafting.Recipe;
 import com.jerry.mekmm.api.recipes.basic.MMBasicChemicalChemicalToChemicalRecipe;
 import com.jerry.mekmm.common.registries.MoreMachineBlocks;
 
@@ -27,12 +25,12 @@ public class ChemicalReplicatorIRecipeSingle extends MMBasicChemicalChemicalToCh
     }
 
     @Override
-    public RecipeSerializer<? extends Recipe<BiChemicalRecipeInput>> getSerializer() {
+    public RecipeSerializer<?> getSerializer() {
         return null;
     }
 
     @Override
-    public RecipeType<? extends Recipe<BiChemicalRecipeInput>> getType() {
+    public RecipeType<?> getType() {
         return null;
     }
 

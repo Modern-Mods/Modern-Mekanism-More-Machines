@@ -1,8 +1,5 @@
 package com.jerry.meklm.common.item.block;
 
-import java.util.function.Consumer;
-import net.minecraft.world.item.component.TooltipDisplay;
-import mekanism.common.item.TooltipList;
 import com.jerry.meklm.common.tier.MidChemicalTankTier;
 import com.jerry.meklm.common.tile.TileEntityMidChemicalTank;
 
@@ -35,11 +32,10 @@ public class ItemBlockMidChemicalTank extends ItemBlockLargeChemicalTank<TileEnt
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @NotNull Item.TooltipContext context, @NotNull TooltipDisplay display, @NotNull Consumer<Component> tooltipAdder, @NotNull TooltipFlag flag) {
-        List<Component> tooltip = TooltipList.of(tooltipAdder);
+    public void appendHoverText(@NotNull ItemStack stack, @NotNull Item.TooltipContext context, @NotNull List<Component> tooltip, @NotNull TooltipFlag flag) {
         MidChemicalTankTier tier = getTier();
         StorageUtils.addStoredSubstance(stack, tooltip, false);
         tooltip.add(MekanismLang.CAPACITY_MB.translateColored(EnumColor.INDIGO, EnumColor.GRAY, TextUtils.format(tier.getStorage())));
-        super.appendHoverText(stack, context, display, tooltipAdder, flag);
+        super.appendHoverText(stack, context, tooltip, flag);
     }
 }
