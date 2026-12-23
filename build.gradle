@@ -1,23 +1,83 @@
 plugins {
-    id 'java-library'
+    id 'eclipse'
     id 'idea'
     id 'maven-publish'
-    id 'net.neoforged.moddev' version '2.0.141'
+    id 'net.neoforged.moddev' version '2.0.150'
+    // lombok (el codigo del mod usa @Getter, @NotNull, etc.)
     id 'io.freefair.lombok' version '9.5.0'
 }
 
+version = mcversion + "-" + mod_version + "-" + tag_lanzador
 group = mod_group_id
-version = minecraft_version + "-" + mod_version + "-" + tag_lanzador
 
 base {
-    archivesName = mod_named
+    archivesName = mod_name
 }
 
-// Minecraft 26.1 requires Java 25.
-java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
 
 lombok {
     version = "1.18.42"
+}
+
+neoForge {
+    // Version de NeoForge a usar (antes iba como dependency "net.neoforged:neoforge:...").
+    version = neoversion
+
+    accessTransformers {
+        from('src/main/resources/META-INF/accesstransformer.cfg')
+    }
+
+    runs {
+        client {
+            client()
+            systemProperty 'neoforge.enabledGameTestNamespaces', mod_id
+            def world = findProperty('vm_world') ?: 'world'
+            if (world && file("run/saves/${world}").isDirectory()) {
+                programArguments.addAll '--quickPlaySingleplayer', world.toString()
+            }
+        }
+
+        server {
+            server()
+            programArgument '--nogui'
+            systemProperty 'neoforge.enabledGameTestNamespaces', mod_id
+        }
+
+        gameTestServer {
+            type = "gameTestServer"
+            systemProperty 'neoforge.enabledGameTestNamespaces', mod_id
+        }
+
+        clientData {
+            clientData()
+            programArguments.addAll '--mod', mod_id, '--all',
+                                    '--output', file('src/generated/resources/').getAbsolutePath(),
+                                    '--existing', file('src/main/resources/').getAbsolutePath()
+        }
+
+        serverData {
+            serverData()
+            programArguments.addAll '--mod', mod_id, '--all',
+                                    '--output', file('src/generated/resources/').getAbsolutePath(),
+                                    '--existing', file('src/main/resources/').getAbsolutePath()
+        }
+
+        configureEach {
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+            logLevel = org.slf4j.event.Level.DEBUG
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+        }
+    }
 }
 
 sourceSets {
@@ -33,174 +93,142 @@ sourceSets {
         exclude '.cache'
     }
 
-    // Java of integrations whose dependency has no 26.1.2 version yet (the dependency is removed too).
+    // Java of integrations whose dependency has no 26.x version yet (the dependency is removed too).
     main.java {
-        // Datagen: not ported to the 26.1 data generation API yet, src/generated/resources is maintained by hand
+        // Datagen: not ported to the 26.x data generation API yet, src/generated/resources is maintained by hand
         exclude 'com/jerry/datagen/**'
-        // CraftTweaker: no 26.1.2 version
+        // CraftTweaker: no 26.x version
         exclude 'com/jerry/mekmm/common/integration/crafttweaker/**'
-        // EMI: no 26.1.2 version
+        // EMI: no 26.x version
         exclude 'com/jerry/mekmm/client/recipe_viewer/emi/**'
         exclude 'com/jerry/mekmm/mixin/client/recipe_viewer/MixinMekanismEmi.java'
-    }
-}
-
-neoForge {
-    version = neo_version
-
-    accessTransformers {
-        from('src/main/resources/META-INF/accesstransformer.cfg')
-    }
-
-    mods {
-        "${mod_id}" {
-            sourceSet sourceSets.main
-        }
-    }
-
-    runs {
-        configureEach {
-            systemProperty 'forge.logging.markers', 'REGISTRIES'
-            logLevel = org.slf4j.event.Level.INFO
-        }
-
-        client {
-            client()
-            gameDirectory = project.file('run')
-        }
-
-        data {
-            clientData()
-            gameDirectory = project.file('run-data')
-            programArguments.addAll '--mod', mod_id,
-                                    '--all',
-                                    '--output', file('src/generated/resources/').getAbsolutePath(),
-                                    '--existing', file('src/main/resources/').getAbsolutePath()
-        }
     }
 }
 
 repositories {
     mavenLocal()
     mavenCentral()
+
+    // JitPack: Modern Mekanism (own port)
     maven {
-        name = 'JitPack'
-        url = 'https://jitpack.io'
+        name = "JitPack"
+        url = "https://jitpack.io"
         content {
-            // Modern Mekanism (own port)
-            includeGroup 'com.github.Modern-Mods'
+            includeGroup "com.github.Modern-Mods"
         }
     }
+
+    // jei
     maven {
-        name = 'BlameJared Maven'
-        url = 'https://maven.blamejared.com/'
+        name = "Jared maven"
+        url = "https://maven.blamejared.com"
         content {
-            // JEI
-            includeGroup 'mezz.jei'
+            includeGroup "mezz.jei"
         }
     }
+
+    // ftb library, ftb ultimine
     maven {
-        name = 'FTB Mods'
-        url = 'https://maven.ftb.dev/releases'
+        name = "FTB Mods"
+        url = "https://maven.ftb.dev/releases"
         content {
-            // FTB Library, FTB Ultimine
-            includeGroup 'dev.ftb.mods'
+            includeGroup "dev.ftb.mods"
         }
     }
+
+    // architectury
     maven {
-        name = 'Architectury'
-        url = 'https://maven.architectury.dev/'
+        name = "Architectury"
+        url = "https://maven.architectury.dev/"
         content {
-            includeGroup 'dev.architectury'
+            includeGroup "dev.architectury"
         }
     }
+
     maven {
-        name = 'CurseMaven'
-        url = 'https://cursemaven.com'
+        name = "Curse Maven"
+        url = "https://cursemaven.com"
         content {
-            // Mystical Agriculture, Cucumber
-            includeGroup 'curse.maven'
+            includeGroup "curse.maven"
         }
     }
 }
 
 dependencies {
-    // JetBrains annotations
-    compileOnly 'org.jetbrains:annotations:26.0.1'
+    // jetbrains annotations
+    compileOnly "org.jetbrains:annotations:26.0.1"
 
-    // Modern Mekanism (own port, JitPack)
-    implementation("com.github.Modern-Mods:Modern-Mekanism:${modern_mekanism_version}") { transitive = false }
+    // modern mekanism (own port). Coordenada de mavenLocal (publicada desde Modern-Mekanism-26.2 con publishToMavenLocal).
+    // OJO: cuando se etiquete Modern Mekanism 26.2 en JitPack hay que volver a la coordenada JitPack
+    // com.github.Modern-Mods:Modern-Mekanism:26.2-10.8.7 (modern_mekanism_group/artifact/version en gradle.properties).
+    compileOnly("${modern_mekanism_group}:${modern_mekanism_artifact}:${modern_mekanism_version}") { transitive = false }
+    compileOnly("${modern_mekanism_group}:${modern_mekanism_artifact}:${modern_mekanism_version}:generators") { transitive = false }
+    runtimeOnly("${modern_mekanism_group}:${modern_mekanism_artifact}:${modern_mekanism_version}:all") { transitive = false }
 
-    // Modern Mekanism Generators (own port, JitPack)
-    implementation("com.github.Modern-Mods:Modern-Mekanism:${modern_mekanism_version}:generators") { transitive = false }
+    // jei (api para compilar, runtime en dev)
+    compileOnly "mezz.jei:jei-${mcversion}-common-api:${jei_version}"
+    compileOnly "mezz.jei:jei-${mcversion}-neoforge-api:${jei_version}"
+    runtimeOnly "mezz.jei:jei-${mcversion}-neoforge:${jei_version}"
 
-    // JEI common API
-    compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
-
-    // JEI NeoForge API
-    compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
-
-    // JEI runtime
-    runtimeOnly "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
-
-    // Architectury (official maven)
+    // architectury (official maven; sin version 26.2 confirmada, solo compileOnly)
     compileOnly "dev.architectury:architectury-neoforge:${architectury_version}"
 
-    // FTB Library (official maven)
+    // ftb library (official maven; sin version 26.2, solo compileOnly)
     compileOnly "dev.ftb.mods:ftb-library-neoforge:${ftblibrary_version}"
 
-    // FTB Ultimine (official maven)
+    // ftb ultimine (official maven; sin version 26.2, solo compileOnly)
     compileOnly "dev.ftb.mods:ftb-ultimine-neoforge:${ftbultimine_version}"
 
-    // Mystical Agriculture (CurseMaven, datagen recipe compat)
+    // mystical agriculture (CurseMaven, solo para el datagen excluido; sin version 26.2)
     compileOnly "curse.maven:mystical-agriculture-246640:${mysticalagriculture_file_id}"
 
-    // Cucumber (CurseMaven, library of Mystical Agriculture)
+    // cucumber (CurseMaven, libreria de mystical agriculture; sin version 26.2)
     compileOnly "curse.maven:cucumber-272335:${cucumber_file_id}"
 }
 
-// Expands the declared properties in neoforge.mods.toml
 tasks.withType(ProcessResources).configureEach {
     var replaceProperties = [
-            minecraft_version_range  : minecraft_version_range,
-            neo_version_range        : neo_version_range,
-            loader_version_range     : loader_version_range,
-            mod_id                   : mod_id,
-            mod_name                 : mod_name,
-            mod_license              : mod_license,
-            mod_version              : mod_version,
-            mod_authors              : mod_authors,
-            mod_description          : mod_description,
-            mod_url                  : mod_url,
-            mod_issue_tracker        : mod_issue_tracker,
-            mekanism_version         : mekanism_version,
+        minecraft_version: mcversion,
+        minecraft_version_range: minecraft_version_range,
+        neo_version: neoversion,
+        neo_version_range: neo_version_range,
+        loader_version_range: loader_version_range,
+        mod_id: mod_id,
+        mod_license: mod_license,
+        mod_name: mod_name,
+        mod_named: mod_named,
+        mod_version: mod_version,
+        mod_authors: mod_authors,
+        mod_description: mod_description,
+        mod_url: mod_url,
+        mod_issue_tracker: mod_issue_tracker,
+        mekanism_version: mekanism_version,
     ]
+
     inputs.properties replaceProperties
-    filesMatching(['META-INF/neoforge.mods.toml']) {
-        expand replaceProperties
+
+    filesMatching(['META-INF/neoforge.mods.toml', 'pack.mcmeta']) {
+        expand replaceProperties + [project: project]
     }
 }
 
-publishing {
-    publications {
-        register('mavenJava', MavenPublication) {
-            from components.java
-        }
+tasks.named('jar', Jar).configure {
+    manifest {
+        attributes([
+            "Specification-Title"     : mod_name,
+            "Specification-Vendor"    : mod_authors,
+            "Specification-Version"   : "1",
+            "Implementation-Title"    : project.name,
+            "Implementation-Version"  : project.version,
+            "Implementation-Vendor"   : mod_authors,
+            "Implementation-Timestamp": new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")
+        ])
     }
 }
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
     options.compilerArgs << '-Xlint:-removal' << '-Xmaxerrs' << '5000'
-}
-
-tasks.withType(Jar).configureEach {
-    manifest.attributes([
-            'Specification-Title'   : mod_name,
-            'Specification-Version' : mod_version,
-            'Implementation-Title'  : mod_name,
-            'Implementation-Version': mod_version,
-    ])
 }
 
 // Geometry regression checks run without bootstrapping Minecraft or adding a test framework.
@@ -216,9 +244,17 @@ tasks.named('check') {
     dependsOn tasks.named('verifySelectionOutlines')
 }
 
-idea {
-    module {
-        downloadSources = true
-        downloadJavadoc = true
+publishing {
+    publications {
+        register('mavenJava', MavenPublication) {
+            // artifactId fijo (el nombre de la carpeta no debe afectar a quien compile contra este mod)
+            artifactId = mod_id
+            from components.java
+        }
+    }
+    repositories {
+        maven {
+            url "file://${project.projectDir}/repo"
+        }
     }
 }

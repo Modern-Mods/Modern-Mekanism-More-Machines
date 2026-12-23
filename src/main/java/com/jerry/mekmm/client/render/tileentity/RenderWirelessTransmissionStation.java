@@ -10,7 +10,7 @@ import mekanism.client.render.tileentity.MekanismTileEntityRenderer;
 import mekanism.common.lib.transmitter.TransmissionType;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
+import mekanism.client.render.lib.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider.Context;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;

@@ -17,6 +17,7 @@ import mekanism.common.registries.MekanismBlocks;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import mekanism.client.render.MekanismRenderer;
+import mekanism.client.render.lib.RecordingBufferSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -82,7 +83,8 @@ public class MachineSelectionOutline {
         BlockState finalState = state;
         BlockEntity tile = level.getBlockEntity(pos);
         float partialTick = MekanismRenderer.getPartialTick();
-        event.addCustomRenderer((renderState, bufferSource, poseStack, translucentPass, levelRenderState) -> {
+        event.addCustomRenderer((renderState, collector, poseStack, levelRenderState) -> {
+            RecordingBufferSource bufferSource = new RecordingBufferSource();
             Vec3 camera = levelRenderState.cameraRenderState.pos;
             poseStack.pushPose();
             poseStack.translate(pos.getX() - camera.x, pos.getY() - camera.y, pos.getZ() - camera.z);
@@ -96,6 +98,7 @@ public class MachineSelectionOutline {
                 animated.renderWireFrame(tile, partialTick, poseStack, buffer);
             }
             poseStack.popPose();
+            bufferSource.submit(collector);
             return true;
         });
     }
